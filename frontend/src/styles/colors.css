@@ -1,0 +1,96 @@
+/* =========================================
+   VALERY POS - SISTEMA DE COLORES
+   ========================================= */
+
+/* MODO CLARO */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Colores principales */
+  --blue-dark: #173B67;
+  --blue-light: #438EDB;
+  --purple-dark: #49316F;
+  --purple-light: #A78BDB;
+  --green-dark: #176B50;
+  --green-light: #8CCDAA;
+
+  /* Fondos y superficies */
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F2F4F8;
+  --bg-sidebar: #FFFFFF;
+  --bg-card: #FFFFFF;
+
+  /* Textos */
+  --text-primary: #202431;
+  --text-secondary: #697386;
+  --text-muted: #929BAD;
+
+  /* Bordes */
+  --border-color: #E2E6ED;
+
+  /* Estados */
+  --success: #23845D;
+  --warning: #D99A32;
+  --danger: #D84B55;
+  --info: #438EDB;
+
+  /* Cosméticos */
+  --cosmetics-pink: #F0C9D9;
+  --cosmetics-lilac: #E4D8F4;
+  --cosmetics-peach: #F4E2CF;
+  --cosmetics-bg: #FFF8FB;
+  --cosmetics-text: #79536B;
+}
+
+/* MODO OSCURO */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Colores principales */
+  --blue-dark: #438EDB;
+  --blue-light: #77B2ED;
+  --purple-dark: #A78BDB;
+  --purple-light: #C2A7F4;
+  --green-dark: #8CCDAA;
+  --green-light: #B5E5CA;
+
+  /* Fondos y superficies */
+  --bg-primary: #171C29;
+  --bg-secondary: #202838;
+  --bg-sidebar: #1C2433;
+  --bg-card: #252D3D;
+
+  /* Textos */
+  --text-primary: #F3F5FA;
+  --text-secondary: #B6C0D0;
+  --text-muted: #8995A8;
+
+  /* Bordes */
+  --border-color: #374256;
+
+  /* Estados */
+  --success: #8CCDAA;
+  --warning: #F1BD68;
+  --danger: #F18B91;
+  --info: #77B2ED;
+
+  /* Cosméticos */
+  --cosmetics-pink: #875B73;
+  --cosmetics-lilac: #685486;
+  --cosmetics-peach: #80634F;
+  --cosmetics-bg: #302632;
+  --cosmetics-text: #F3D9E8;
+}
+
+/* COLORES FUNCIONALES POR MÓDULO */
+:root {
+  --pharmacy-primary: #176B50;
+  --pharmacy-secondary: #8CCDAA;
+
+  --cosmetics-primary: #A78BDB;
+  --cosmetics-secondary: #F0C9D9;
+
+  --sales-primary: #438EDB;
+  --sales-secondary: #49316F;
+}

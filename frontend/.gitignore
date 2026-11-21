@@ -1,0 +1,28 @@
+# Dependencias
+**/node_modules/
+
+# Archivos compilados
+**/dist/
+**/build/
+**/coverage/
+
+# Variables privadas
+.env
+.env.*
+!.env.example
+
+# Expo
+**/.expo/
+
+# Registros
+*.log
+npm-debug.log*
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Archivos temporales
+*.tmp
+*.temp
