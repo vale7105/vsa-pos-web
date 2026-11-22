@@ -1,0 +1,48 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      PORT: 8080
+      SUPABASE_URL: ${SUPABASE_URL:?Configura SUPABASE_URL}
+      SUPABASE_JWT_ISSUER_URI: ${SUPABASE_JWT_ISSUER_URI:?Configura SUPABASE_JWT_ISSUER_URI}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Configura SUPABASE_PUBLISHABLE_KEY}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000}
+      REDIS_URL: redis://redis:6379
+      ANALYTICS_API_KEY: ${ANALYTICS_API_KEY:?Configura ANALYTICS_API_KEY}
+      ANALYTICS_URL: http://analitica:8001
+    ports:
+      - "8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      analitica:
+        condition: service_healthy
+    restart: unless-stopped
+
+  analitica:
+    build:
+      context: microservicio-analitica
+    environment:
+      ANALYTICS_API_KEY: ${ANALYTICS_API_KEY:?Configura ANALYTICS_API_KEY}
+    expose:
+      - "8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped

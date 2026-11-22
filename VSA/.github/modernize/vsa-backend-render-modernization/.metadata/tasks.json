@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Implementation and validation tasks for completing the VSA backend and deploying to Render staging.",
+  "tasks": [
+    {
+      "type": "setupBaseline",
+      "id": "001-setup-test-baseline",
+      "description": "Capture the frozen VSA backend test baseline before modernization",
+      "requirements": "Snapshot existing Java and Python source and tests, freeze API contract behavior and test data strategy, identify real/mock handling for Supabase, Redis, and the analytics service, and preserve the branch desarrollo.",
+      "dependencies": [],
+      "snapshotFolder": ".",
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-runtime-and-security",
+      "description": "Complete Java 21 and Spring Security integration for Supabase Auth and RLS",
+      "reason": "Addresses assessment issues Embedded framework - Spring Security, Java Version is not the latest LTS, Password found in configuration file, and unsecured protocol findings.",
+      "requirements": "Validate and preserve Java 21 Temurin/Spring Boot 4.1.3/Maven Wrapper behavior, require Supabase Auth JWT on /api/v1, use Spring Security, forward the user token to Supabase, enforce RLS for database/storage operations, remove plaintext credentials and any service_role use, and externalize all endpoints and secrets.",
+      "dependencies": ["001-setup-test-baseline"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-database-migrations-and-import",
+      "description": "Complete additive VSA database migrations and row-level import reporting",
+      "reason": "README identifies pending initial import reporting and existing Supabase data requires safe in-place migration.",
+      "requirements": "Design only additive, reversible migrations for existing Supabase VSA data, document rollback SQL, implement import per-row success/error reporting, preserve real data, never reset or delete data, and stop before mutation without verified VSA/staging target confirmation.",
+      "dependencies": ["002-transform-runtime-and-security"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "004-transform-redis-cloud-cache",
+      "description": "Move stock cache integration from local assumptions to Redis Cloud",
+      "reason": "Addresses assessment issues Caching - Spring Boot Cache library and Redis client or integration library.",
+      "requirements": "Configure Redis Cloud exclusively through secure environment variables, preserve cache as an optimization rather than data authority, support safe fallback or failure behavior, and avoid hardcoded endpoints or credentials.",
+      "dependencies": ["003-transform-database-migrations-and-import"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "005-transform-offline-sales-sync",
+      "description": "Complete idempotent backend API for offline sale synchronization",
+      "reason": "The clarified backend contract requires replay-safe sales and all-or-nothing stock validation.",
+      "requirements": "Accept synchronization through /api/v1 with backward-compatible payload behavior, deduplicate replayed sales, validate all stock atomically, reject the entire sale on insufficient stock, record a conflict, and perform no partial writes.",
+      "dependencies": ["004-transform-redis-cloud-cache"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "006-transform-prophet-analytics",
+      "description": "Complete the Python demand forecast service using Prophet and Pandas",
+      "reason": "The canonical clarification requires Prophet analytics and data preparation with real-data validation.",
+      "requirements": "Use Python 3.12, Pandas for applicable preparation, Prophet for demand forecasting, keep forecasts as reference information rather than automatic purchase decisions, validate forecast quality against real data where accessible, and preserve the backend /api/v1 contract.",
+      "dependencies": ["005-transform-offline-sales-sync"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "integrationTest",
+      "id": "007-integrationTest",
+      "description": "Build integration tests for migrated services and run post-migration verification",
+      "requirements": "Generate and run Java and Python tests, /api/v1 contract checks, Supabase JWT/RLS tests against an isolated database, Redis integration or explicitly blocked secure substitute, transactional sync and stock-conflict tests, additive-migration rollback checks, and build/test verification; do not mutate production.",
+      "dependencies": [
+        "001-setup-test-baseline",
+        "002-transform-runtime-and-security",
+        "003-transform-database-migrations-and-import",
+        "004-transform-redis-cloud-cache",
+        "005-transform-offline-sales-sync",
+        "006-transform-prophet-analytics"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "008-security-and-cve-remediation",
+      "description": "Scan and remediate dependency vulnerabilities and secret exposure",
+      "reason": "The assessment reports credential and insecure network findings, and security remediation is mandatory for the plan.",
+      "requirements": "Scan Java and Python dependencies, remediate CVEs to minimum patched versions, document major-version breaking risks, ensure no service_role or credentials exist in source/logs/config, validate HTTPS/Secure endpoints, and rerun all existing and new tests.",
+      "dependencies": ["007-integrationTest"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "009-transform-render-staging-deployment",
+      "description": "Prepare and deploy the backend to Render staging, with production approval gate",
+      "reason": "The project explicitly requires Render staging deployment and backend readiness for a future PWA.",
+      "requirements": "Create secure Render configuration and deployment instructions, connect it to Redis Cloud and the verified VSA staging target using environment secrets only, validate health, API contracts, migrations, and core flows in staging, leave Docker/Compose artifacts documented for CI or systems with Docker, and block production until staging validation and explicit approval.",
+      "dependencies": ["008-security-and-cve-remediation"],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "vsa-backend-render-modernization",
+    "projectName": "VSA Backend",
+    "language": "java",
+    "createdAt": "2026-11-21T22:36:23-05:00",
+    "version": "1.0"
+  }
+}

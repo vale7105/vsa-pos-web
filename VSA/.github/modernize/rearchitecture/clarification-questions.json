@@ -1,0 +1,645 @@
+{
+  "schema": "clarification-questions/v1",
+  "generated_at": "2026-11-21T22:19:02Z",
+  "user_input": "Bueno hagamos todo lo que falta hasta subirlo al servidor de forma que ya quede perfectamente listo y no se tenga que corregir nada, que lea la BD, que tenga la persistencia ofline, que el servisio de analitica este utilizando la libreria de analitica de datos, es desir debe quedar todo listo",
+  "title": "POS Valery listo para producción",
+  "assessment_snapshot": {
+    "intro": "El repositorio contiene un backend Spring Boot conectado a Supabase, un servicio FastAPI y Redis, pero no existe cliente frontend y aún no hay despliegue validado.",
+    "bullets": [
+      "Stack backend actual: Java 21 Temurin, Spring Boot 4.1.3 y Maven Wrapper; base de datos existente en Supabase con JWT/RLS.",
+      "El POS necesita una interfaz nueva; el usuario confirmó que no existe repositorio frontend.",
+      "El microservicio de pronóstico actual es básico; el usuario eligió Prophet como librería de analítica.",
+      "El destino elegido es Render + Redis Cloud; primero staging y después promoción a producción.",
+      "Siguen pendientes pruebas integrales, validación de hardware y despliegue real; Docker no está disponible en este entorno."
+    ]
+  },
+  "proposed_outcome": "Completar el backend preservando la API y la base Supabase existente con migraciones aditivas; construir un cliente POS nuevo con persistencia offline local y sincronización idempotente; preparar datos y pronósticos con Prophet; desplegar en Render + Redis Cloud a staging, validar allí y promover a producción solo tras aprobación y pruebas de aceptación.",
+  "scope": [
+    "frontend",
+    "backend",
+    "generic"
+  ],
+  "status": "answered",
+  "questions": [
+    {
+      "id": "F1",
+      "kit": "frontend",
+      "field": "target.framework",
+      "title": "Framework del POS",
+      "question": "¿Qué framework y versión quieres para crear el cliente del punto de venta?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "React 19 + TypeScript",
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "Este sera una PWA React 19 + TypeScript (pero no me toca a mi hacerlo, yo solo me encargo de dejar el baquen en produccion subido a Render)",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "React 19 + TypeScript",
+          "label": "React 19 + TypeScript"
+        },
+        {
+          "value": "Vue 3 + TypeScript",
+          "label": "Vue 3 + TypeScript"
+        },
+        {
+          "value": "Angular 21 + TypeScript",
+          "label": "Angular 21 + TypeScript"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F2",
+      "kit": "frontend",
+      "field": "target.component_library",
+      "title": "Librería visual",
+      "question": "¿Qué librería de componentes debe usar la interfaz de caja?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "MUI v7",
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "A consideracion de quien hace el frontend",
+        "source": "user"
+      },
+      "depends_on": {
+        "question_id": "F1",
+        "visible_when": null,
+        "options_when": {
+          "React 19 + TypeScript": [
+            {
+              "value": "MUI v7",
+              "label": "MUI v7"
+            },
+            {
+              "value": "Tailwind CSS v4 + shadcn/ui",
+              "label": "Tailwind CSS v4 + shadcn/ui"
+            },
+            {
+              "value": "Ant Design v6",
+              "label": "Ant Design v6"
+            }
+          ],
+          "Vue 3 + TypeScript": [
+            {
+              "value": "Vuetify 3",
+              "label": "Vuetify 3"
+            },
+            {
+              "value": "PrimeVue 4",
+              "label": "PrimeVue 4"
+            }
+          ],
+          "Angular 21 + TypeScript": [
+            {
+              "value": "Angular Material 21",
+              "label": "Angular Material 21"
+            },
+            {
+              "value": "PrimeNG 21",
+              "label": "PrimeNG 21"
+            }
+          ]
+        }
+      },
+      "options": [
+        {
+          "value": "MUI v7",
+          "label": "MUI v7"
+        },
+        {
+          "value": "Tailwind CSS v4 + shadcn/ui",
+          "label": "Tailwind CSS v4 + shadcn/ui"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F3",
+      "kit": "frontend",
+      "field": "visual.screenshots",
+      "title": "Referencias de pantalla",
+      "question": "No hay frontend existente en este repositorio. ¿Tienes capturas, Figma, fotos o flujos visuales de referencia para el POS? Si no, confirma que se diseñará desde cero usando los requisitos funcionales.",
+      "importance": "optional",
+      "impact": 3,
+      "recommended": null,
+      "default": "No existe interfaz previa que reproducir; crear las pantallas nuevas desde los flujos funcionales y la guía de marca disponible.",
+      "prefilled": true,
+      "prefilled_value": "No existe cliente frontend en el repositorio; crear las pantallas nuevas desde los flujos funcionales. Indicar si hay capturas o Figma externos.",
+      "answer": {
+        "value": "No existe cliente frontend en el repositorio; pero la persona encargada de las pantallas nuevas las hara desde los flujos funcionales.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "F4",
+      "kit": "frontend",
+      "field": "visual.design_system",
+      "title": "Marca y diseño visual",
+      "question": "¿Qué sistema de diseño, colores, logo y tipografía debemos seguir para la nueva interfaz?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "Crear un sistema nuevo basado en la marca Droguería & Colmena Valery",
+      "default": null,
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "A consderacion del encargado",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Entregar guía de marca, colores y logo",
+          "label": "Entregar guía de marca, colores y logo"
+        },
+        {
+          "value": "Crear un sistema nuevo basado en la marca Droguería & Colmena Valery",
+          "label": "Crear un sistema nuevo basado en la marca Droguería & Colmena Valery"
+        },
+        {
+          "value": "Usar un tema estándar de la librería elegida",
+          "label": "Usar un tema estándar de la librería elegida"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F5",
+      "kit": "frontend",
+      "field": "compliance.accessibility",
+      "title": "Accesibilidad",
+      "question": "¿Qué estándar de accesibilidad debe cumplir la interfaz?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "WCAG 2.1 AA",
+      "default": "WCAG 2.1 AA",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "A consderacion del encargado",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "WCAG 2.1 AA",
+          "label": "WCAG 2.1 AA"
+        },
+        {
+          "value": "WCAG 2.2 AA",
+          "label": "WCAG 2.2 AA"
+        },
+        {
+          "value": "No requerido",
+          "label": "No requerido"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F6",
+      "kit": "frontend",
+      "field": "compatibility.browsers",
+      "title": "Navegadores objetivo",
+      "question": "¿En qué navegadores y dispositivos se usará la caja?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": "Navegadores modernos: Chrome, Edge, Firefox y Safari, últimas 2 versiones",
+      "default": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "modern evergreen (Chrome, Firefox, Safari, Edge — latest 2 major versions) A consderacion del encargado",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Navegadores modernos: Chrome, Edge, Firefox y Safari, últimas 2 versiones",
+          "label": "Navegadores modernos, últimas 2 versiones"
+        },
+        {
+          "value": "Solo Chrome/Edge en los equipos de caja",
+          "label": "Solo Chrome/Edge en los equipos de caja"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F7",
+      "kit": "frontend",
+      "field": "responsive.breakpoints",
+      "title": "Diseño adaptable",
+      "question": "¿La interfaz debe funcionar en móviles/tabletas además de los computadores de caja?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": "Diseño adaptable mobile-first para móvil, tableta y escritorio",
+      "default": "mobile-first using existing breakpoints detected from codebase",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "PWA",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Diseño adaptable mobile-first para móvil, tableta y escritorio",
+          "label": "Móvil, tableta y escritorio"
+        },
+        {
+          "value": "Optimizada para escritorio de caja; tableta como mínimo",
+          "label": "Escritorio de caja y tableta"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F8",
+      "kit": "frontend",
+      "field": "i18n.locales",
+      "title": "Idiomas y región",
+      "question": "¿Qué idioma, formatos de fecha y moneda necesita el POS?",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": "es-CO, pesos colombianos (COP), zona America/Bogota",
+      "default": "es-CO (Colombia), COP, America/Bogota",
+      "prefilled": true,
+      "prefilled_value": "es-CO, pesos colombianos (COP), zona America/Bogota",
+      "answer": {
+        "value": [
+          "es-CO, pesos colombianos (COP), zona America/Bogota",
+          "Español, COP y hora de Bogotá A consderacion del encargado"
+        ],
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "es-CO, pesos colombianos (COP), zona America/Bogota",
+          "label": "Español de Colombia, COP y hora de Bogotá"
+        },
+        {
+          "value": "en-US",
+          "label": "Inglés de Estados Unidos"
+        }
+      ],
+      "allow_other": true,
+      "type": "multi_select"
+    },
+    {
+      "id": "F9",
+      "kit": "frontend",
+      "field": "state_mgmt.preference",
+      "title": "Estado y modo offline",
+      "question": "¿Prefieres una librería de estado global o mantener estado mínimo y usar una cola local persistente para operar offline?",
+      "importance": "optional",
+      "impact": 3,
+      "recommended": "Estado mínimo + TanStack Query y IndexedDB para la cola offline",
+      "default": "preserve existing pattern if identifiable; otherwise recommend minimal (component state + server-state library)",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "A consderacion del encargado",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Estado mínimo + TanStack Query y IndexedDB para la cola offline",
+          "label": "Estado mínimo + TanStack Query e IndexedDB offline"
+        },
+        {
+          "value": "Zustand + TanStack Query y IndexedDB",
+          "label": "Zustand + TanStack Query e IndexedDB"
+        },
+        {
+          "value": "Redux Toolkit + TanStack Query y IndexedDB",
+          "label": "Redux Toolkit + TanStack Query e IndexedDB"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "F10",
+      "kit": "frontend",
+      "field": "routing.preference",
+      "title": "Navegación",
+      "question": "¿Tienes preferencia por la librería de rutas?",
+      "importance": "optional",
+      "impact": 1,
+      "recommended": null,
+      "default": "use the de-facto router for the chosen target framework",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "A consderacion del encargado",
+        "source": "user"
+      },
+      "depends_on": {
+        "question_id": "F1",
+        "visible_when": null,
+        "options_when": {
+          "React 19 + TypeScript": [
+            {
+              "value": "React Router v7",
+              "label": "React Router v7"
+            },
+            {
+              "value": "TanStack Router",
+              "label": "TanStack Router"
+            }
+          ],
+          "Vue 3 + TypeScript": [
+            {
+              "value": "Vue Router 4",
+              "label": "Vue Router 4"
+            }
+          ],
+          "Angular 21 + TypeScript": [
+            {
+              "value": "Angular Router",
+              "label": "Angular Router"
+            }
+          ]
+        }
+      },
+      "options": [
+        {
+          "value": "Enrutador recomendado por el framework elegido",
+          "label": "Enrutador recomendado por el framework"
+        },
+        {
+          "value": "React Router v7",
+          "label": "React Router v7"
+        },
+        {
+          "value": "TanStack Router",
+          "label": "TanStack Router"
+        },
+        {
+          "value": "Vue Router 4",
+          "label": "Vue Router 4"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B1",
+      "kit": "backend",
+      "field": "target.framework",
+      "title": "Framework backend",
+      "question": "Confirma el framework y versiones actuales como base del backend.",
+      "importance": "required",
+      "impact": 4,
+      "recommended": "Java 21 Temurin + Spring Boot 4.1.3 + Maven Wrapper 3.9.9",
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Java 21 Temurin + Spring Boot 4.1.3 + Maven Wrapper 3.9.9",
+      "answer": {
+        "value": "Java 21 Temurin + Spring Boot 4.1.3 + Maven Wrapper 3.9.9",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Java 21 Temurin + Spring Boot 4.1.3 + Maven Wrapper 3.9.9",
+          "label": "Java 21 Temurin, Spring Boot 4.1.3 y Maven Wrapper 3.9.9"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B2",
+      "kit": "backend",
+      "field": "api.contract_preservation",
+      "title": "Compatibilidad de la API",
+      "question": "¿Debemos conservar los endpoints y formatos actuales de la API mientras añadimos las funciones faltantes?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "must preserve",
+      "default": "must preserve",
+      "prefilled": true,
+      "prefilled_value": "must preserve: conservar rutas y payloads actuales de /api/v1 y añadir o versionar cambios sin romper clientes existentes",
+      "answer": {
+        "value": "must preserve: conservar rutas y payloads actuales de /api/v1 y añadir o versionar cambios sin romper clientes existentes",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "must preserve",
+          "label": "Conservar contratos y rutas actuales; añadir funcionalidades sin romperlos"
+        },
+        {
+          "value": "can break with versioning",
+          "label": "Permitir cambios incompatibles solo con una nueva versión de API"
+        },
+        {
+          "value": "can break",
+          "label": "Permitir rediseñar contratos actuales"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B3",
+      "kit": "backend",
+      "field": "data.migration_strategy",
+      "title": "Migración de datos",
+      "question": "¿Cómo debemos modificar la base Supabase VSA que ya existe?",
+      "importance": "required",
+      "impact": 5,
+      "recommended": "in-place",
+      "default": "TBD / assess in research phase",
+      "prefilled": true,
+      "prefilled_value": "in-place: usar el proyecto Supabase VSA existente y cambios aditivos con plan de rollback; no recrear ni borrar datos",
+      "answer": {
+        "value": "in-place: usar el proyecto Supabase VSA existente y cambios aditivos con plan de rollback; no recrear ni borrar datos",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "in-place",
+          "label": "Migraciones aditivas sobre la base existente, sin borrar datos"
+        },
+        {
+          "value": "dual-write",
+          "label": "Crear esquema paralelo y sincronizar durante la transición"
+        },
+        {
+          "value": "new schema",
+          "label": "Crear esquema nuevo y migrar datos"
+        },
+        {
+          "value": "no migration",
+          "label": "No modificar base de datos"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B4",
+      "kit": "backend",
+      "field": "auth.framework",
+      "title": "Autenticación y permisos",
+      "question": "¿Mantenemos Supabase Auth con JWT, Spring Security y políticas RLS?",
+      "importance": "recommended",
+      "impact": 4,
+      "recommended": "Supabase Auth JWT + Spring Security + PostgreSQL RLS",
+      "default": "preserve existing auth mechanism; detect from codebase",
+      "prefilled": true,
+      "prefilled_value": "Supabase Auth JWT + Spring Security + PostgreSQL RLS; nunca exponer service_role en el backend ni cliente",
+      "answer": {
+        "value": "Supabase Auth JWT + Spring Security + PostgreSQL RLS; nunca exponer service_role en el backend ni cliente",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "Supabase Auth JWT + Spring Security + PostgreSQL RLS",
+          "label": "Mantener Supabase JWT, Spring Security y RLS"
+        },
+        {
+          "value": "Other",
+          "label": "Otro proveedor o política"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "B5",
+      "kit": "backend",
+      "field": "nfr.sla",
+      "title": "Objetivos de servicio",
+      "question": "¿Qué disponibilidad, latencia y volumen de usuarios/ventas debemos tomar como objetivo? No existe aún una línea base de producción; si no hay métricas actuales, podemos proponer SLO provisionales tras pruebas de carga antes de promover a producción.",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": null,
+      "default": "match current production baseline; no regression",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "los usuarios son 2 y ls clientes recurrentes unos 100 al dia",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "G1",
+      "kit": "generic",
+      "field": "success.definition",
+      "title": "Definición de listo",
+      "question": "Confirma o ajusta qué condiciones deben cumplirse para considerar terminado el POS.",
+      "importance": "required",
+      "impact": 5,
+      "recommended": null,
+      "default": null,
+      "prefilled": true,
+      "prefilled_value": "Cliente POS nuevo y backend leen/escriben contra el proyecto Supabase existente; el cliente registra ventas offline en almacenamiento local y las sincroniza de forma idempotente al volver la conexión; el microservicio prepara datos y pronostica con Prophet; despliegue en Render + Redis Cloud primero a staging, con validación end-to-end y aprobación antes de producción. Si el stock no alcanza durante sincronización, rechazar la venta completa, sin cambios parciales, y registrar el conflicto.",
+      "answer": {
+        "value": "Cliente POS nuevo y backend leen/escriben contra el proyecto Supabase existente; el cliente registra ventas offline en almacenamiento local y las sincroniza de forma idempotente al volver la conexión; el microservicio prepara datos y pronostica con Prophet; despliegue en Render + Redis Cloud primero a staging, con validación end-to-end y aprobación antes de producción. Si el stock no alcanza durante sincronización, rechazar la venta completa, sin cambios parciales, y registrar el conflicto.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "G2",
+      "kit": "generic",
+      "field": "out_of_scope",
+      "title": "Límites del alcance",
+      "question": "¿Qué módulos o cambios explícitamente no debo tocar?",
+      "importance": "recommended",
+      "impact": 2,
+      "recommended": null,
+      "default": "no explicit exclusions; agent will infer from project structure",
+      "prefilled": false,
+      "prefilled_value": null,
+      "answer": {
+        "value": "no debes hacer nada de fronten, solo debes encargarte de que el baquen este conectado y funcionando con la BD, con la cache en redis y con la persistencia ofline, y desplegado en render solo esperando para conectarse al frontend",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    },
+    {
+      "id": "G3",
+      "kit": "generic",
+      "field": "existing_tests.posture",
+      "title": "Pruebas que deben pasar",
+      "question": "¿Qué política aplicamos a las pruebas existentes y nuevas?",
+      "importance": "recommended",
+      "impact": 3,
+      "recommended": "must pass",
+      "default": "must pass",
+      "prefilled": true,
+      "prefilled_value": "must pass: todas las pruebas existentes y las nuevas deben pasar antes de promoción a producción",
+      "answer": {
+        "value": "must pass",
+        "source": "user"
+      },
+      "depends_on": null,
+      "options": [
+        {
+          "value": "must pass",
+          "label": "Todas las pruebas actuales y nuevas deben pasar"
+        },
+        {
+          "value": "can rewrite",
+          "label": "Se pueden reemplazar pruebas manteniendo cobertura equivalente"
+        },
+        {
+          "value": "partial",
+          "label": "Definir suites obligatorias"
+        }
+      ],
+      "allow_other": true,
+      "type": "single_select"
+    },
+    {
+      "id": "G5",
+      "kit": "generic",
+      "field": "constraints.additional",
+      "title": "Restricciones adicionales",
+      "question": "¿Hay requisitos adicionales de privacidad, cumplimiento, operación o hardware que debamos considerar?",
+      "importance": "optional",
+      "impact": 2,
+      "recommended": null,
+      "default": "None beyond the decisions listed in this specification.",
+      "prefilled": true,
+      "prefilled_value": "None beyond the decisions listed in this specification.",
+      "answer": {
+        "value": "None beyond the decisions listed in this specification.",
+        "source": "user"
+      },
+      "depends_on": null,
+      "type": "text"
+    }
+  ]
+}

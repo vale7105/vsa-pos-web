@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: vsa-backend-staging
+    runtime: docker
+    region: virginia
+    plan: free
+    branch: desarrollo
+    autoDeployTrigger: "off"
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_JWT_ISSUER_URI
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: vsa-cache-staging
+          property: connectionString
+      - key: ANALYTICS_URL
+        fromService:
+          type: web
+          name: vsa-analitica-staging
+          property: hostport
+      - key: ANALYTICS_API_KEY
+        sync: false
+  - type: web
+    name: vsa-analitica-staging
+    runtime: docker
+    region: virginia
+    plan: free
+    branch: desarrollo
+    autoDeployTrigger: "off"
+    dockerfilePath: ./microservicio-analitica/Dockerfile
+    dockerContext: ./microservicio-analitica
+    healthCheckPath: /health
+    envVars:
+      - key: ANALYTICS_API_KEY
+        sync: false
+  - type: keyvalue
+    name: vsa-cache-staging
+    region: virginia
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
