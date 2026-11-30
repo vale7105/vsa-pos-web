@@ -4,7 +4,7 @@ services:
     runtime: docker
     region: virginia
     plan: free
-    branch: backend
+    branch: Backend
     autoDeployTrigger: "off"
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
@@ -35,7 +35,7 @@ services:
     runtime: docker
     region: virginia
     plan: free
-    branch: backend
+    branch: Backend
     autoDeployTrigger: "off"
     dockerfilePath: ./microservicio-analitica/Dockerfile
     dockerContext: ./microservicio-analitica
