@@ -4,7 +4,7 @@ services:
     runtime: docker
     region: virginia
     plan: free
-    branch: backend
+    branch: desarrollo
     autoDeployTrigger: "off"
     dockerfilePath: ./backend/Dockerfile
     dockerContext: .
