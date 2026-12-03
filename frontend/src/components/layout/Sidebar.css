@@ -1,0 +1,410 @@
+
+/* =========================================
+   VALERY POS - SIDEBAR
+   Diseño corregido y organizado
+   Se conservan los colores del tema
+========================================= */
+
+/* CONTENEDOR PRINCIPAL */
+
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  flex: 0 0 260px;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+  box-sizing: border-box;
+
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+
+  transition:
+    background-color var(--theme-transition),
+    color var(--theme-transition);
+}
+
+.sidebar * {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   MARCA Y LOGOTIPO
+========================================= */
+
+.sidebar-brand {
+  width: 100%;
+  min-height: 112px;
+  padding: 20px 18px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+
+  background: var(--sidebar-brand-bg);
+  color: var(--sidebar-brand-text);
+}
+
+.brand-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.sidebar-brand > div:last-child {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sidebar-brand h2 {
+  margin: 0;
+
+  color: var(--sidebar-text);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.2px;
+
+  white-space: nowrap;
+}
+
+.sidebar-brand span {
+  color: var(--sidebar-muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* =========================================
+   NAVEGACIÓN
+========================================= */
+
+.sidebar-nav {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+
+  padding: 12px 13px 20px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* =========================================
+   GRUPOS DEL MENÚ
+========================================= */
+
+.menu-group {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.menu-title {
+  display: block;
+
+  padding: 0 10px;
+  margin-bottom: 5px;
+
+  color: var(--sidebar-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  line-height: 1.5;
+
+  text-transform: uppercase;
+}
+
+/* =========================================
+   ENLACES DEL MENÚ
+========================================= */
+
+.menu-link {
+  width: 100%;
+  min-height: 43px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 10px 11px;
+
+  border-radius: 10px;
+  border: 1px solid transparent;
+
+  background: transparent;
+  color: var(--sidebar-text);
+
+  text-decoration: none !important;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+/* ICONOS */
+
+.menu-link svg {
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+
+  flex-shrink: 0;
+
+  color: currentColor;
+  stroke-width: 1.9;
+}
+
+/* TEXTO */
+
+.menu-link span {
+  display: block;
+  min-width: 0;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: inherit;
+}
+
+/* ELIMINAR ESTILOS PREDETERMINADOS DEL NAVEGADOR */
+
+.menu-link:link,
+.menu-link:visited,
+.menu-link:hover,
+.menu-link:active {
+  text-decoration: none !important;
+}
+
+/* =========================================
+   EFECTO AL PASAR EL CURSOR
+========================================= */
+
+.menu-link:hover {
+  background: var(--sidebar-hover-bg);
+  color: var(--sidebar-text);
+}
+
+.menu-link:hover svg {
+  transform: translateX(2px);
+}
+
+/* =========================================
+   OPCIÓN SELECCIONADA
+========================================= */
+
+.menu-link.active {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
+
+  font-weight: 700;
+  border-color: transparent;
+}
+
+.menu-link.active span,
+.menu-link.active svg {
+  color: var(--sidebar-active-text);
+}
+
+/* ACCESIBILIDAD */
+
+.menu-link:focus-visible {
+  outline: 2px solid var(--sidebar-active-text);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   PIE DEL SIDEBAR
+========================================= */
+
+.sidebar-footer {
+  width: 100%;
+  min-height: 65px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+
+  padding: 12px 20px;
+
+  flex-shrink: 0;
+
+  border-top: 1px solid var(--sidebar-footer-border);
+}
+
+.sidebar-footer span {
+  color: var(--sidebar-text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.sidebar-footer small {
+  color: var(--sidebar-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* =========================================
+   BARRA DE DESPLAZAMIENTO
+========================================= */
+
+.sidebar-nav {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-muted) transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: var(--sidebar-muted);
+  border-radius: 10px;
+}
+
+/* =========================================
+   TABLETS
+========================================= */
+
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 245px;
+    min-width: 245px;
+    flex-basis: 245px;
+  }
+
+  .sidebar-brand {
+    padding: 18px 15px;
+  }
+
+  .sidebar-brand h2 {
+    font-size: 20px;
+  }
+
+  .sidebar-nav {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+/* =========================================
+   CELULARES
+========================================= */
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 230px;
+    min-width: 230px;
+    flex-basis: 230px;
+  }
+
+  .sidebar-brand {
+    min-height: 95px;
+  }
+
+  .menu-link {
+    min-height: 42px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: 215px;
+    min-width: 215px;
+    flex-basis: 215px;
+  }
+
+  .sidebar-brand {
+    padding: 15px 12px;
+  }
+
+  .sidebar-brand h2 {
+    font-size: 18px;
+  }
+
+  .sidebar-brand span {
+    font-size: 12px;
+  }
+
+  .sidebar-nav {
+    gap: 18px;
+    padding: 10px 9px 15px;
+  }
+
+  .menu-link {
+    padding: 9px;
+    gap: 9px;
+  }
+}
+
+/* =========================================
+   OPCIONES RESTRINGIDAS POR PERMISOS
+========================================= */
+
+.menu-link-disabled {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  cursor: not-allowed;
+  opacity: 0.48;
+  pointer-events: none;
+  user-select: none;
+}
+
+.menu-link-disabled .menu-lock-icon {
+  margin-left: auto;
+  flex-shrink: 0;
+  opacity: 0.8;
+}
+
+.menu-link-disabled span {
+  flex: 1;
+}
+
+/* MODO OSCURO */
+
+[data-theme='dark'] .menu-link-disabled {
+  opacity: 0.42;
+}

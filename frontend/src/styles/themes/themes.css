@@ -1,0 +1,113 @@
+
+/* VALERY POS - SISTEMA DE TEMAS */
+
+/*Encargado de los colores del modo claro y oscuro*/
+
+/* MODO CLARO */
+:root {
+
+  /* FONDOS GENERALES */
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F8F7FC;
+  --bg-card: #FFFFFF;
+  --bg-hover: #F0E8FC;
+  --bg-input: #FFFFFF;
+
+  /* COLORES DE TEXTO */
+  --text-primary: #26364D;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+
+  /* BORDES */
+  --border-color: #E7EAF2;
+  --border-hover: #B6A0EB;
+
+  /* SIDEBAR */
+  --sidebar-bg: #848CFF;
+  --sidebar-text: #000000;
+  --sidebar-muted: #26364D;
+  --sidebar-brand-bg: #7175FA;
+  --sidebar-brand-text: #FFFFFF;
+  --sidebar-active-bg: #7956C9;
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.12);
+  --sidebar-footer-border: rgba(255, 255, 255, 0.15);
+
+  /* HEADER */
+  --header-bg: #FFFFFF;
+  --header-text: #26364D;
+  --header-icon: #64748B;
+  --header-hover-bg: #F0E8FC;
+
+  /* COMPONENTES */
+  --button-primary: #3978D5;
+  --button-secondary: #7956C9;
+
+  /* ESTADOS */
+  --color-success: #35A987;
+  --color-warning: #E8A23B;
+  --color-error: #DC5B68;
+  --color-info: #3978D5;
+
+  /* SOMBRAS */
+  --shadow-card: 0 4px 16px rgba(38, 54, 77, 0.06);
+
+  /* BORDES REDONDEADOS */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  /* TRANSICIONES */
+  --theme-transition: 0.25s ease;
+}
+
+/* MODO OSCURO */
+
+[data-theme="dark"] {
+
+  /* FONDOS GENERALES */
+  --bg-primary: #343947;
+  --bg-secondary: #1E2437;
+  --bg-card: #252B40;
+  --bg-hover: #343B52;
+  --bg-input: #1E2437;
+
+  /* COLORES DE TEXTO */
+  --text-primary: #F4F5FA;
+  --text-secondary: #C1C9DA;
+  --text-muted: #929DB3;
+
+  /* BORDES */
+  --border-color: #343B52;
+  --border-hover: #A78AE8;
+
+  /* SIDEBAR */
+  --sidebar-bg: #291357;
+  --sidebar-text: #F4F5FA;
+  --sidebar-muted: #C1C9DA;
+  --sidebar-brand-bg: #7956C9;
+  --sidebar-brand-text: #FFFFFF;
+  --sidebar-active-bg: #7956C9;
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-footer-border: rgba(255, 255, 255, 0.12);
+
+  /* HEADER */
+  --header-bg: #1E2437;
+  --header-text: #F4F5FA;
+  --header-icon: #C1C9DA;
+  --header-hover-bg: #343B52;
+
+  /* COMPONENTES */
+  --button-primary: #3978D5;
+  --button-secondary: #A78AE8;
+
+  /* ESTADOS */
+  --color-success: #45D485;
+  --color-warning: #F0B75E;
+  --color-error: #F07883;
+  --color-info: #83B8F5;
+
+  /* SOMBRAS */
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.20);
+}

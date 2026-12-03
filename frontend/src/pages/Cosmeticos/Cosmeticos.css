@@ -1,0 +1,1979 @@
+
+/* =========================================================
+   VALERY POS - COSMÉTICOS
+   Identidad visual: lila, rosa, azul y verde menta
+   Compatible con Cosmeticos.tsx
+========================================================= */
+
+.cosmetics-page {
+  width: 100%;
+  min-width: 0;
+  padding: 25px;
+  color: var(--text-primary);
+}
+
+/* =========================================================
+   ENCABEZADO
+========================================================= */
+
+.cosmetics-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.cosmetics-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.cosmetics-heading-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: white;
+  background: linear-gradient(135deg, #7956C9, #3978D5);
+  border-radius: 16px;
+  box-shadow: 0 5px 14px rgba(121, 86, 201, 0.2);
+}
+
+.cosmetics-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: #7956C9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.cosmetics-heading h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.cosmetics-heading p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cosmetics-primary-button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border: 1px solid #7956C9;
+  border-radius: 10px;
+  background: #7956C9;
+  color: white;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cosmetics-primary-button:hover {
+  background: #6543B2;
+  border-color: #6543B2;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 13px rgba(121, 86, 201, 0.25);
+}
+
+/* =========================================================
+   INDICADORES SUPERIORES
+   Total: lila
+   Marcas: rosa
+   Stock: azul
+   Disponibles: verde menta
+========================================================= */
+
+.cosmetics-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.cosmetics-stat-card {
+  position: relative;
+  min-width: 0;
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 18px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(48, 36, 75, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cosmetics-stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(48, 36, 75, 0.1);
+}
+
+.cosmetics-stat-icon {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+.cosmetics-stat-card span {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cosmetics-stat-card strong {
+  display: block;
+  font-size: 25px;
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.cosmetics-stat-card small {
+  display: block;
+  margin-top: 5px;
+  font-size: 10px;
+}
+
+/* TOTAL - LILA */
+
+.cosmetics-stat-purple {
+  background: #F0E8FC;
+  border-color: #DFD0F5;
+}
+
+.cosmetics-stat-purple .cosmetics-stat-icon {
+  color: #7956C9;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.cosmetics-stat-purple span,
+.cosmetics-stat-purple small {
+  color: #79629E;
+}
+
+.cosmetics-stat-purple strong {
+  color: #7956C9;
+}
+
+/* MARCAS - ROSA */
+
+.cosmetics-stat-pink {
+  background: #FCE7F0;
+  border-color: #F3D2E0;
+}
+
+.cosmetics-stat-pink .cosmetics-stat-icon {
+  color: #B85D86;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.cosmetics-stat-pink span,
+.cosmetics-stat-pink small {
+  color: #A66B83;
+}
+
+.cosmetics-stat-pink strong {
+  color: #B85D86;
+}
+
+/* STOCK - AZUL */
+
+.cosmetics-stat-blue {
+  background: #EAF3FF;
+  border-color: #D1E2F8;
+}
+
+.cosmetics-stat-blue .cosmetics-stat-icon {
+  color: #3978D5;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.cosmetics-stat-blue span,
+.cosmetics-stat-blue small {
+  color: #5D7EA8;
+}
+
+.cosmetics-stat-blue strong {
+  color: #3978D5;
+}
+
+/* DISPONIBLES - VERDE MENTA
+   Se conserva orange como clase por compatibilidad
+   con el JSX actual.
+*/
+
+.cosmetics-stat-orange {
+  background: #E8F5F0;
+  border-color: #CDE9DC;
+}
+
+.cosmetics-stat-orange .cosmetics-stat-icon {
+  color: #258568;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.cosmetics-stat-orange span,
+.cosmetics-stat-orange small {
+  color: #578B78;
+}
+
+.cosmetics-stat-orange strong {
+  color: #258568;
+}
+
+/* =========================================================
+   CONSULTA POR CÓDIGO DE BARRAS
+========================================================= */
+
+.cosmetics-barcode-card {
+  padding: 21px;
+  margin-bottom: 22px;
+  border: 1px solid #D9CDF4;
+  border-radius: 15px;
+  background: linear-gradient(120deg, #F8F4FF, #F1F6FF);
+  box-shadow: 0 4px 13px rgba(91, 70, 139, 0.045);
+}
+
+.cosmetics-barcode-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.cosmetics-barcode-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  color: #7956C9;
+  background: #E9DFFC;
+}
+
+.cosmetics-barcode-title h2 {
+  margin: 0;
+  color: #493477;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cosmetics-barcode-title p {
+  margin: 5px 0 0;
+  color: #74678B;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cosmetics-barcode-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.cosmetics-barcode-input-wrap {
+  min-width: 0;
+  min-height: 46px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 13px;
+  border: 1px solid #D9CDF4;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #7956C9;
+}
+
+.cosmetics-barcode-input-wrap:focus-within {
+  border-color: #7956C9;
+  box-shadow: 0 0 0 3px rgba(121, 86, 201, 0.12);
+}
+
+.cosmetics-barcode-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #29243A;
+  font-size: 13px;
+}
+
+.cosmetics-barcode-input-wrap input::placeholder {
+  color: #9991A9;
+}
+
+.cosmetics-clear-barcode {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 7px;
+  background: #F0E8FC;
+  color: #7956C9;
+  cursor: pointer;
+}
+
+.cosmetics-clear-barcode:hover {
+  background: #E2D5F8;
+}
+
+.cosmetics-search-button {
+  min-width: 125px;
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 17px;
+  border: 1px solid #7956C9;
+  border-radius: 10px;
+  background: #7956C9;
+  color: white;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.cosmetics-search-button:hover {
+  background: #6543B2;
+  box-shadow: 0 4px 10px rgba(121, 86, 201, 0.2);
+}
+
+/* =========================================================
+   MENSAJES DE CÓDIGO DE BARRAS
+========================================================= */
+
+.cosmetics-barcode-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cosmetics-barcode-message.is-found {
+  color: #237B5C;
+  background: #E8F5F0;
+  border: 1px solid #C4E6D6;
+}
+
+.cosmetics-barcode-message.is-info {
+  color: #3978A7;
+  background: #EAF3FF;
+  border: 1px solid #CBDFF8;
+}
+
+.cosmetics-barcode-message button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 7px;
+  background: #FFFFFF;
+  color: #7956C9;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.cosmetics-barcode-message button:hover {
+  background: #F0E8FC;
+}
+
+/* =========================================================
+   PRODUCTO ENCONTRADO
+========================================================= */
+
+.cosmetics-found-product {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+  padding: 15px;
+  border: 1px solid #D9CDF4;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(91, 70, 139, 0.045);
+}
+
+.cosmetics-found-image,
+.cosmetics-found-image-placeholder {
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid #E2D9F2;
+}
+
+.cosmetics-found-image {
+  object-fit: cover;
+}
+
+.cosmetics-found-image-placeholder {
+  display: grid;
+  place-items: center;
+  color: #7956C9;
+  background: #F0E8FC;
+}
+
+.cosmetics-found-main {
+  min-width: 150px;
+  flex: 1;
+}
+
+.cosmetics-found-label {
+  display: block;
+  margin-bottom: 5px;
+  color: #7956C9;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 0.8px;
+}
+
+.cosmetics-found-main strong {
+  display: block;
+  color: #302744;
+  font-size: 14px;
+}
+
+.cosmetics-found-main small {
+  display: block;
+  margin-top: 5px;
+  color: #81778F;
+  font-size: 11px;
+}
+
+.cosmetics-found-detail {
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cosmetics-found-detail span {
+  color: #81778F;
+  font-size: 10px;
+}
+
+.cosmetics-found-detail strong {
+  color: #302744;
+  font-size: 12px;
+}
+
+.cosmetics-found-refresh {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #E2D9F2;
+  border-radius: 9px;
+  background: #F8F4FF;
+  color: #7956C9;
+  cursor: pointer;
+}
+
+.cosmetics-found-refresh:hover {
+  background: #E9DFFC;
+}
+
+/* =========================================================
+   CATÁLOGO
+========================================================= */
+
+.cosmetics-catalog-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--border-color);
+  border-radius: 15px;
+  background: var(--bg-card);
+  box-shadow: 0 4px 13px rgba(48, 36, 75, 0.035);
+}
+
+.cosmetics-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.cosmetics-section-heading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.cosmetics-section-heading p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.cosmetics-results-count {
+  padding: 8px 12px;
+  border: 1px solid #D9CDF4;
+  border-radius: 20px;
+  background: #F0E8FC;
+  color: #7956C9;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   FILTROS
+========================================================= */
+
+.cosmetics-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(190px, 230px) minmax(170px, 200px);
+  gap: 11px;
+  margin-bottom: 18px;
+}
+
+.cosmetics-search-field,
+.cosmetics-select-field {
+  min-width: 0;
+  min-height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  transition: 0.2s ease;
+}
+
+.cosmetics-search-field:focus-within,
+.cosmetics-select-field:focus-within {
+  border-color: #7956C9;
+  box-shadow: 0 0 0 3px rgba(121, 86, 201, 0.1);
+}
+
+.cosmetics-search-field input {
+  width: 100%;
+  min-width: 0;
+  height: 41px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.cosmetics-search-field input::placeholder {
+  color: var(--text-secondary);
+}
+
+.cosmetics-select-field select {
+  width: 100%;
+  min-width: 0;
+  height: 41px;
+  border: none;
+  outline: none;
+  appearance: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cosmetics-select-field select option {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+/* =========================================================
+   TABLA
+========================================================= */
+
+.cosmetics-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #DFD5EF;
+  border-radius: 11px;
+  scrollbar-width: thin;
+  scrollbar-color: #B6A0EB transparent;
+  background: var(--bg-card);
+}
+
+.cosmetics-table {
+  width: 100%;
+  min-width: 1650px;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--text-primary);
+}
+
+.cosmetics-table th {
+  padding: 14px 13px;
+  border-bottom: 1px solid #DED2F0;
+  background: #F0E8FC;
+  color: #70539F;
+  font-size: 11px;
+  font-weight: 850;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cosmetics-table td {
+  padding: 13px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background 0.18s ease;
+}
+
+.cosmetics-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cosmetics-table tbody tr {
+  background: var(--bg-card);
+  transition: background 0.18s ease;
+}
+
+.cosmetics-table tbody tr:hover {
+  background: #F8F4FF;
+}
+
+/* IMÁGENES DE TABLA */
+
+.cosmetics-table-image,
+.cosmetics-table-image-placeholder {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+}
+
+.cosmetics-table-image {
+  object-fit: cover;
+  background: white;
+}
+
+.cosmetics-table-image-placeholder {
+  color: #7956C9;
+  background: #F0E8FC;
+}
+
+/* INFORMACIÓN DEL PRODUCTO */
+
+.cosmetics-product-cell strong,
+.cosmetics-category-cell strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.cosmetics-product-cell small,
+.cosmetics-category-cell small {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.cosmetics-brand-tag {
+  display: inline-flex;
+  padding: 6px 9px;
+  border: 1px solid #D9CDF4;
+  border-radius: 7px;
+  background: #F0E8FC;
+  color: #7956C9;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.cosmetics-code-cell {
+  color: var(--text-secondary) !important;
+  font-family: monospace;
+  font-size: 11px !important;
+}
+
+.cosmetics-sale-price {
+  color: #258C68 !important;
+  font-weight: 800;
+}
+
+.cosmetics-stock-number {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* =========================================================
+   ESTADOS
+========================================================= */
+
+.cosmetics-status-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cosmetics-expiration-valid,
+.cosmetics-status-ok {
+  color: #258C68;
+  background: #E8F5F0;
+}
+
+.cosmetics-expiration-warning,
+.cosmetics-status-low {
+  color: #A66A00;
+  background: #FFF0D8;
+}
+
+.cosmetics-expiration-expired,
+.cosmetics-status-out {
+  color: #C94C5A;
+  background: #FCE7F0;
+}
+
+.cosmetics-expiration-none {
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+}
+
+/* =========================================================
+   ACCIONES
+========================================================= */
+
+.cosmetics-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cosmetics-action-edit,
+.cosmetics-action-delete {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.cosmetics-action-edit {
+  color: #3978D5;
+  background: #EAF3FF;
+}
+
+.cosmetics-action-edit:hover {
+  border-color: #3978D5;
+  background: #D8E7FC;
+}
+
+.cosmetics-action-delete {
+  color: #C94C5A;
+  background: #FCE7F0;
+}
+
+.cosmetics-action-delete:hover {
+  border-color: #DC5B68;
+  background: #F8D4E0;
+}
+
+/* =========================================================
+   SIN RESULTADOS
+========================================================= */
+
+.cosmetics-empty-state {
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.cosmetics-empty-state > div {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: #F0E8FC;
+  color: #7956C9;
+}
+
+.cosmetics-empty-state strong {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.cosmetics-empty-state p {
+  margin: 0;
+  font-size: 11px;
+}
+
+.cosmetics-empty-state button {
+  margin-top: 5px;
+  padding: 8px 13px;
+  border: 1px solid #D9CDF4;
+  border-radius: 8px;
+  background: #F0E8FC;
+  color: #7956C9;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.cosmetics-modal-overlay {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(15, 20, 35, 0.65);
+  backdrop-filter: blur(5px);
+}
+
+.cosmetics-modal {
+  width: min(820px, 100%);
+  max-height: calc(100vh - 40px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 17px;
+  background: var(--bg-card);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+}
+
+.cosmetics-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 21px 24px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.cosmetics-modal-heading-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #F0E8FC;
+  color: #7956C9;
+}
+
+.cosmetics-modal-header h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.cosmetics-modal-header p {
+  margin: 5px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.cosmetics-modal-close {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.cosmetics-modal-close:hover {
+  border-color: #DC5B68;
+  color: #DC5B68;
+}
+
+/* =========================================================
+   CUERPO DEL FORMULARIO
+========================================================= */
+
+.cosmetics-modal form {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cosmetics-modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 25px;
+}
+
+.cosmetics-form-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  color: #7956C9;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cosmetics-form-section-spaced {
+  margin-top: 25px;
+  padding-top: 21px;
+  border-top: 1px solid var(--border-color);
+}
+
+.cosmetics-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cosmetics-form-group {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cosmetics-form-group > span {
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.cosmetics-field-wide {
+  grid-column: 1 / -1;
+}
+
+.cosmetics-form-group input,
+.cosmetics-form-group select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  outline: none;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  transition: 0.2s ease;
+}
+
+.cosmetics-form-group input:focus,
+.cosmetics-form-group select:focus {
+  border-color: #7956C9;
+  box-shadow: 0 0 0 3px rgba(121, 86, 201, 0.1);
+}
+
+.cosmetics-form-group input::placeholder {
+  color: var(--text-secondary);
+}
+
+.cosmetics-form-group select option {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.cosmetics-form-group small {
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   FOTOGRAFÍA DEL PRODUCTO
+========================================================= */
+
+.cosmetics-image-upload {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 15px;
+  border: 1px dashed #B6A0EB;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+}
+
+.cosmetics-image-upload > img,
+.cosmetics-image-placeholder {
+  width: 115px;
+  height: 115px;
+  flex: 0 0 115px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+}
+
+.cosmetics-image-upload > img {
+  object-fit: contain;
+  background: white;
+}
+
+.cosmetics-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #7956C9;
+  background: #F0E8FC;
+  font-size: 11px;
+}
+
+.cosmetics-image-actions {
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.cosmetics-image-upload-button,
+.cosmetics-image-remove {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.cosmetics-image-upload-button {
+  border: 1px solid #7956C9;
+  background: #7956C9;
+  color: white;
+}
+
+.cosmetics-image-upload-button:hover {
+  background: #6543B2;
+}
+
+.cosmetics-image-upload-button input {
+  display: none;
+}
+
+.cosmetics-image-remove {
+  border: 1px solid #F3CFD5;
+  background: #FCEBED;
+  color: #C34455;
+}
+
+.cosmetics-image-remove:hover {
+  background: #F9DFE3;
+}
+
+.cosmetics-image-actions small {
+  max-width: 260px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   AGREGAR MARCA
+========================================================= */
+
+.cosmetics-add-brand-toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 5px;
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+  color: #7956C9;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.cosmetics-add-brand-toggle:hover {
+  color: #3978D5;
+  text-decoration: underline;
+}
+
+.cosmetics-new-brand-row {
+  display: flex;
+  gap: 8px;
+}
+
+.cosmetics-new-brand-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.cosmetics-new-brand-row button {
+  padding: 0 13px;
+  border: 1px solid #7956C9;
+  border-radius: 8px;
+  background: #7956C9;
+  color: white;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+/* =========================================================
+   MENSAJES DEL FORMULARIO
+========================================================= */
+
+.cosmetics-form-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 12px;
+  border: 1px solid #CBDFF8;
+  border-radius: 9px;
+  background: #EAF3FF;
+  color: #3978A7;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cosmetics-form-message::before {
+  content: "i";
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 17px;
+  border-radius: 50%;
+  background: #3978D5;
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* ERRORES */
+
+.cosmetics-form-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #F1C8CE;
+  border-radius: 9px;
+  background: #FCE7F0;
+  color: #B83D4C;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.cosmetics-form-error svg {
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   PIE DEL MODAL
+========================================================= */
+
+.cosmetics-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 15px 25px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-card);
+}
+
+.cosmetics-cancel-button {
+  min-height: 40px;
+  padding: 9px 17px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.cosmetics-cancel-button:hover {
+  border-color: #B6A0EB;
+  color: #7956C9;
+}
+
+/* =========================================================
+   MODO OSCURO
+   Fondos oscuros diferenciados y colores luminosos
+========================================================= */
+
+/* ENCABEZADO */
+
+[data-theme='dark'] .cosmetics-eyebrow {
+  color: #C4AFF4;
+}
+
+[data-theme='dark'] .cosmetics-heading-icon {
+  background: linear-gradient(135deg, #7254B5, #3D6FB4);
+  box-shadow: 0 5px 18px rgba(121, 86, 201, 0.25);
+}
+
+/* INDICADORES */
+
+[data-theme='dark'] .cosmetics-stat-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035),
+    0 5px 15px rgba(0, 0, 0, 0.14);
+}
+
+[data-theme='dark'] .cosmetics-stat-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 8px 20px rgba(0, 0, 0, 0.24);
+}
+
+/* Total - lila */
+
+[data-theme='dark'] .cosmetics-stat-purple {
+  background: #373047;
+  border-color: #514365;
+}
+
+[data-theme='dark'] .cosmetics-stat-purple .cosmetics-stat-icon {
+  background: rgba(190, 160, 245, 0.13);
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-stat-purple span,
+[data-theme='dark'] .cosmetics-stat-purple small {
+  color: #BDAED6;
+}
+
+[data-theme='dark'] .cosmetics-stat-purple strong {
+  color: #D0BFF0;
+}
+
+/* Marcas - rosa */
+
+[data-theme='dark'] .cosmetics-stat-pink {
+  background: #44313D;
+  border-color: #634455;
+}
+
+[data-theme='dark'] .cosmetics-stat-pink .cosmetics-stat-icon {
+  background: rgba(231, 181, 202, 0.12);
+  color: #E7B5CA;
+}
+
+[data-theme='dark'] .cosmetics-stat-pink span,
+[data-theme='dark'] .cosmetics-stat-pink small {
+  color: #D4A8BC;
+}
+
+[data-theme='dark'] .cosmetics-stat-pink strong {
+  color: #E7B5CA;
+}
+
+/* Stock - azul */
+
+[data-theme='dark'] .cosmetics-stat-blue {
+  background: #26364B;
+  border-color: #3D5572;
+}
+
+[data-theme='dark'] .cosmetics-stat-blue .cosmetics-stat-icon {
+  background: rgba(185, 211, 245, 0.12);
+  color: #B9D3F5;
+}
+
+[data-theme='dark'] .cosmetics-stat-blue span,
+[data-theme='dark'] .cosmetics-stat-blue small {
+  color: #A7C0E0;
+}
+
+[data-theme='dark'] .cosmetics-stat-blue strong {
+  color: #B9D3F5;
+}
+
+/* Disponibles - verde */
+
+[data-theme='dark'] .cosmetics-stat-orange {
+  background: #263D36;
+  border-color: #3D6255;
+}
+
+[data-theme='dark'] .cosmetics-stat-orange .cosmetics-stat-icon {
+  background: rgba(169, 220, 197, 0.12);
+  color: #A9DCC5;
+}
+
+[data-theme='dark'] .cosmetics-stat-orange span,
+[data-theme='dark'] .cosmetics-stat-orange small {
+  color: #9BCBB6;
+}
+
+[data-theme='dark'] .cosmetics-stat-orange strong {
+  color: #A9DCC5;
+}
+
+/* BARRA DE CÓDIGO */
+
+[data-theme='dark'] .cosmetics-barcode-card {
+  border-color: #51416F;
+  background: linear-gradient(120deg, #29243B, #252B40);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.13);
+}
+
+[data-theme='dark'] .cosmetics-barcode-title h2 {
+  color: #E1D5FF;
+}
+
+[data-theme='dark'] .cosmetics-barcode-title p {
+  color: #B9ADC9;
+}
+
+[data-theme='dark'] .cosmetics-barcode-icon {
+  color: #D1BEFF;
+  background: #403452;
+}
+
+[data-theme='dark'] .cosmetics-barcode-input-wrap {
+  border-color: #51416F;
+  background: #20283B;
+  color: #D1BEFF;
+}
+
+[data-theme='dark'] .cosmetics-barcode-input-wrap:focus-within {
+  border-color: #A88BE3;
+  box-shadow: 0 0 0 3px rgba(168, 139, 227, 0.15);
+}
+
+[data-theme='dark'] .cosmetics-barcode-input-wrap input {
+  color: #F0ECF8;
+}
+
+[data-theme='dark'] .cosmetics-barcode-input-wrap input::placeholder {
+  color: #A9A0BA;
+}
+
+[data-theme='dark'] .cosmetics-clear-barcode {
+  background: #39304F;
+  color: #D1BEFF;
+}
+
+[data-theme='dark'] .cosmetics-clear-barcode:hover {
+  background: #4A3B65;
+}
+
+[data-theme='dark'] .cosmetics-search-button {
+  border-color: #8064BC;
+  background: #7052B0;
+}
+
+[data-theme='dark'] .cosmetics-search-button:hover {
+  background: #8064C1;
+}
+
+/* MENSAJES */
+
+[data-theme='dark'] .cosmetics-barcode-message.is-found {
+  border-color: #3B6A55;
+  background: #263D36;
+  color: #A9DCC5;
+}
+
+[data-theme='dark'] .cosmetics-barcode-message.is-info,
+[data-theme='dark'] .cosmetics-form-message {
+  border-color: #3D5572;
+  background: #26364B;
+  color: #B9D3F5;
+}
+
+[data-theme='dark'] .cosmetics-barcode-message button {
+  background: #373047;
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-barcode-message button:hover {
+  background: #493D5D;
+}
+
+/* PRODUCTO ENCONTRADO */
+
+[data-theme='dark'] .cosmetics-found-product {
+  border-color: #51416F;
+  background: #252B40;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+[data-theme='dark'] .cosmetics-found-main strong,
+[data-theme='dark'] .cosmetics-found-detail strong {
+  color: #F0ECF8;
+}
+
+[data-theme='dark'] .cosmetics-found-main small,
+[data-theme='dark'] .cosmetics-found-detail span {
+  color: #B7B0C5;
+}
+
+[data-theme='dark'] .cosmetics-found-label {
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-found-image-placeholder {
+  border-color: #51416F;
+  background: #373047;
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-found-refresh {
+  border-color: #51416F;
+  background: #373047;
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-found-refresh:hover {
+  background: #493D5D;
+}
+
+/* CATÁLOGO Y CONTADORES */
+
+[data-theme='dark'] .cosmetics-catalog-card {
+  border-color: #3B4055;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.13);
+}
+
+[data-theme='dark'] .cosmetics-results-count,
+[data-theme='dark'] .cosmetics-brand-tag {
+  border-color: #51416F;
+  background: #373047;
+  color: #D0BFF0;
+}
+
+/* FILTROS */
+
+[data-theme='dark'] .cosmetics-search-field,
+[data-theme='dark'] .cosmetics-select-field {
+  border-color: #41465C;
+  background: #252B40;
+  color: #BFB6D3;
+}
+
+[data-theme='dark'] .cosmetics-search-field:focus-within,
+[data-theme='dark'] .cosmetics-select-field:focus-within {
+  border-color: #A88BE3;
+  box-shadow: 0 0 0 3px rgba(168, 139, 227, 0.13);
+}
+
+[data-theme='dark'] .cosmetics-search-field input,
+[data-theme='dark'] .cosmetics-select-field select {
+  color: #F0ECF8;
+}
+
+[data-theme='dark'] .cosmetics-search-field input::placeholder {
+  color: #A9A0BA;
+}
+
+/* TABLA */
+
+[data-theme='dark'] .cosmetics-table-container {
+  border-color: #4A405D;
+  background: #252B40;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='dark'] .cosmetics-table th {
+  border-bottom-color: #57476E;
+  background: #373047;
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-table td {
+  border-bottom-color: #3B4055;
+  color: #E1E2EC;
+}
+
+[data-theme='dark'] .cosmetics-table tbody tr {
+  background: #252B40;
+}
+
+[data-theme='dark'] .cosmetics-table tbody tr:nth-child(even) {
+  background: #293044;
+}
+
+[data-theme='dark'] .cosmetics-table tbody tr:hover {
+  background: #353047;
+}
+
+[data-theme='dark'] .cosmetics-product-cell strong,
+[data-theme='dark'] .cosmetics-category-cell strong {
+  color: #F0ECF8;
+}
+
+[data-theme='dark'] .cosmetics-product-cell small,
+[data-theme='dark'] .cosmetics-category-cell small {
+  color: #B5B6C8;
+}
+
+[data-theme='dark'] .cosmetics-code-cell {
+  color: #B5B6C8 !important;
+}
+
+[data-theme='dark'] .cosmetics-sale-price {
+  color: #A9DCC5 !important;
+}
+
+[data-theme='dark'] .cosmetics-table-image-placeholder {
+  border-color: #51416F;
+  background: #373047;
+  color: #D0BFF0;
+}
+
+/* ESTADOS */
+
+[data-theme='dark'] .cosmetics-status-ok,
+[data-theme='dark'] .cosmetics-expiration-valid {
+  background: #263D36;
+  color: #A9DCC5;
+}
+
+[data-theme='dark'] .cosmetics-status-low,
+[data-theme='dark'] .cosmetics-expiration-warning {
+  background: #443A2D;
+  color: #E8C58C;
+}
+
+[data-theme='dark'] .cosmetics-status-out,
+[data-theme='dark'] .cosmetics-expiration-expired {
+  background: #44313D;
+  color: #E7B5CA;
+}
+
+[data-theme='dark'] .cosmetics-expiration-none {
+  background: #343B52;
+  color: #C5C9D5;
+}
+
+/* ACCIONES */
+
+[data-theme='dark'] .cosmetics-action-edit {
+  border-color: #3D5572;
+  background: #26364B;
+  color: #B9D3F5;
+}
+
+[data-theme='dark'] .cosmetics-action-edit:hover {
+  border-color: #7198C8;
+  background: #314A66;
+}
+
+[data-theme='dark'] .cosmetics-action-delete {
+  border-color: #634455;
+  background: #44313D;
+  color: #E7B5CA;
+}
+
+[data-theme='dark'] .cosmetics-action-delete:hover {
+  border-color: #B76F8D;
+  background: #563B4B;
+}
+
+/* SIN RESULTADOS */
+
+[data-theme='dark'] .cosmetics-empty-state > div {
+  background: #373047;
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-empty-state button {
+  border-color: #51416F;
+  background: #373047;
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-empty-state button:hover {
+  background: #493D5D;
+}
+
+/* MODAL */
+
+[data-theme='dark'] .cosmetics-modal {
+  border-color: #41465C;
+  background: #252B40;
+}
+
+[data-theme='dark'] .cosmetics-modal-header,
+[data-theme='dark'] .cosmetics-modal-footer {
+  border-color: #41465C;
+}
+
+[data-theme='dark'] .cosmetics-modal-heading-icon {
+  background: #373047;
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-modal-close {
+  border-color: #41465C;
+  background: #30364B;
+  color: #C5C9D5;
+}
+
+[data-theme='dark'] .cosmetics-modal-close:hover {
+  border-color: #B76F8D;
+  color: #E7B5CA;
+}
+
+/* FORMULARIO */
+
+[data-theme='dark'] .cosmetics-form-section-title {
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-form-group input,
+[data-theme='dark'] .cosmetics-form-group select {
+  border-color: #41465C;
+  background: #20283B;
+  color: #F0ECF8;
+}
+
+[data-theme='dark'] .cosmetics-form-group input:focus,
+[data-theme='dark'] .cosmetics-form-group select:focus {
+  border-color: #A88BE3;
+  box-shadow: 0 0 0 3px rgba(168, 139, 227, 0.13);
+}
+
+[data-theme='dark'] .cosmetics-form-group input::placeholder {
+  color: #A9A0BA;
+}
+
+[data-theme='dark'] .cosmetics-form-group select option {
+  background: #252B40;
+  color: #F0ECF8;
+}
+
+[data-theme='dark'] .cosmetics-form-section-spaced {
+  border-top-color: #41465C;
+}
+
+/* IMAGEN */
+
+[data-theme='dark'] .cosmetics-image-upload {
+  border-color: #68558E;
+  background: #20283B;
+}
+
+[data-theme='dark'] .cosmetics-image-placeholder {
+  border-color: #51416F;
+  background: #373047;
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-image-upload > img {
+  background: white;
+}
+
+[data-theme='dark'] .cosmetics-image-upload-button {
+  border-color: #8064BC;
+  background: #7052B0;
+}
+
+[data-theme='dark'] .cosmetics-image-upload-button:hover {
+  background: #8064C1;
+}
+
+[data-theme='dark'] .cosmetics-image-remove {
+  border-color: #68404E;
+  background: #44313D;
+  color: #E7B5CA;
+}
+
+/* MARCAS Y MENSAJES */
+
+[data-theme='dark'] .cosmetics-add-brand-toggle {
+  color: #D0BFF0;
+}
+
+[data-theme='dark'] .cosmetics-add-brand-toggle:hover {
+  color: #B9D3F5;
+}
+
+[data-theme='dark'] .cosmetics-new-brand-row button {
+  border-color: #8064BC;
+  background: #7052B0;
+}
+
+[data-theme='dark'] .cosmetics-form-error {
+  border-color: #684455;
+  background: #44313D;
+  color: #E7B5CA;
+}
+
+/* BOTONES DEL MODAL */
+
+[data-theme='dark'] .cosmetics-cancel-button {
+  border-color: #41465C;
+  background: #30364B;
+  color: #C5C9D5;
+}
+
+[data-theme='dark'] .cosmetics-cancel-button:hover {
+  border-color: #8064BC;
+  color: #D0BFF0;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1250px) {
+  .cosmetics-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cosmetics-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cosmetics-search-field {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 850px) {
+  .cosmetics-page {
+    padding: 18px;
+  }
+
+  .cosmetics-found-product {
+    align-items: flex-start;
+  }
+
+  .cosmetics-found-detail {
+    flex: 1 1 40%;
+  }
+}
+
+@media (max-width: 600px) {
+  .cosmetics-page {
+    padding: 13px;
+  }
+
+  .cosmetics-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cosmetics-heading h1 {
+    font-size: 23px;
+  }
+
+  .cosmetics-heading p {
+    font-size: 11px;
+  }
+
+  .cosmetics-primary-button {
+    width: 100%;
+  }
+
+  .cosmetics-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+
+  .cosmetics-stat-card {
+    min-height: 100px;
+    gap: 9px;
+    padding: 12px;
+  }
+
+  .cosmetics-stat-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .cosmetics-stat-card span {
+    font-size: 10px;
+  }
+
+  .cosmetics-stat-card strong {
+    font-size: 21px;
+  }
+
+  .cosmetics-stat-card small {
+    font-size: 9px;
+  }
+
+  .cosmetics-barcode-card,
+  .cosmetics-catalog-card {
+    padding: 15px;
+  }
+
+  .cosmetics-barcode-title {
+    align-items: flex-start;
+  }
+
+  .cosmetics-barcode-title h2 {
+    font-size: 14px;
+  }
+
+  .cosmetics-barcode-title p {
+    font-size: 11px;
+  }
+
+  .cosmetics-barcode-controls {
+    flex-direction: column;
+  }
+
+  .cosmetics-search-button {
+    width: 100%;
+  }
+
+  .cosmetics-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cosmetics-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .cosmetics-search-field {
+    grid-column: auto;
+  }
+
+  .cosmetics-found-product {
+    gap: 11px;
+  }
+
+  .cosmetics-found-detail {
+    min-width: 100%;
+  }
+
+  .cosmetics-modal-overlay {
+    align-items: flex-start;
+    padding: 9px;
+  }
+
+  .cosmetics-modal {
+    max-height: calc(100vh - 18px);
+    border-radius: 13px;
+  }
+
+  .cosmetics-modal-header {
+    padding: 16px;
+  }
+
+  .cosmetics-modal-header h2 {
+    font-size: 16px;
+  }
+
+  .cosmetics-modal-body {
+    padding: 17px;
+  }
+
+  .cosmetics-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cosmetics-field-wide {
+    grid-column: auto;
+  }
+
+  .cosmetics-image-upload {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cosmetics-image-actions {
+    width: 100%;
+  }
+
+  .cosmetics-image-upload-button,
+  .cosmetics-image-remove {
+    width: 100%;
+  }
+
+  .cosmetics-modal-footer {
+    padding: 13px 17px;
+  }
+
+  .cosmetics-cancel-button,
+  .cosmetics-modal-footer .cosmetics-primary-button {
+    flex: 1;
+    padding: 9px;
+  }
+}
+
+/* =========================================================
+   ACCESIBILIDAD
+========================================================= */
+
+.cosmetics-page button:focus-visible,
+.cosmetics-page input:focus-visible,
+.cosmetics-page select:focus-visible {
+  outline: 3px solid rgba(131, 184, 245, 0.55);
+  outline-offset: 2px;
+}

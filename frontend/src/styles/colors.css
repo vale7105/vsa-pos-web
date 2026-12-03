@@ -1,96 +1,550 @@
+
 /* =========================================
-   VALERY POS VSA - SISTEMA DE COLORES
-   ========================================= */
+   VALERY POS - IDENTIDAD VISUAL OFICIAL
+========================================= */
 
-/* MODO CLARO */
-:root,
-[data-theme="light"] {
-  color-scheme: light;
+/*Encargada de los colores identidad corporativa y estilos reutilizables*/
 
-  /* Colores principales */
-  --blue-dark: #173B67;
-  --blue-light: #438EDB;
-  --purple-dark: #49316F;
-  --purple-light: #A78BDB;
-  --green-dark: #176B50;
-  --green-light: #8CCDAA;
+/* COLORES CORPORATIVOS */
 
-  /* Fondos y superficies */
-  --bg-primary: #FFFFFF;
-  --bg-secondary: #F2F4F8;
-  --bg-sidebar: #FFFFFF;
-  --bg-card: #FFFFFF;
+:root {
+  --color-primary: #3978D5;
+  --color-secondary: #45D485;
+  --color-sky: #83B8F5;
+  --color-lilac: #B6A0EB;
 
-  /* Textos */
-  --text-primary: #202431;
-  --text-secondary: #697386;
-  --text-muted: #929BAD;
-
-  /* Bordes */
-  --border-color: #E2E6ED;
-
-  /* Estados */
-  --success: #23845D;
-  --warning: #D99A32;
-  --danger: #D84B55;
-  --info: #438EDB;
-
-  /* Cosméticos */
-  --cosmetics-pink: #F0C9D9;
-  --cosmetics-lilac: #E4D8F4;
-  --cosmetics-peach: #F4E2CF;
-  --cosmetics-bg: #FFF8FB;
-  --cosmetics-text: #79536B;
+  /* COLORES PASTEL */
+  --color-sky-pastel: #EAF3FF;
+  --color-pink-pastel: #FCE7F0;
+  --color-lilac-pastel: #F0E8FC;
+  --color-mint-pastel: #E8F5F0;
 }
+
+/* TARJETAS*/
+
+.card {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+
+  transition:
+    background-color var(--theme-transition),
+    color var(--theme-transition),
+    border-color var(--theme-transition),
+    box-shadow var(--theme-transition);
+}
+
+/* BOTONES */
+
+.btn-primary {
+  background-color: var(--button-primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--theme-transition);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-secondary {
+  background-color: var(--button-secondary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--theme-transition);
+}
+
+.btn-secondary:hover {
+  filter: brightness(1.08);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--theme-transition);
+}
+
+.btn-outline:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-hover);
+}
+
+/* FORMULARIOS*/
+
+.form-label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-control {
+  width: 100%;
+  min-height: 40px;
+  padding: 10px 12px;
+
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  outline: none;
+
+  transition:
+    background-color var(--theme-transition),
+    color var(--theme-transition),
+    border-color var(--theme-transition);
+}
+
+.form-control:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(57, 120, 213, 0.12);
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+}
+
+.form-help {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.form-error {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-error);
+  font-size: 11px;
+}
+
+/* VENTANAS Y MODALES */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.modal-window {
+  width: 100%;
+  max-width: 520px;
+
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+
+  transition:
+    background-color var(--theme-transition),
+    color var(--theme-transition),
+    border-color var(--theme-transition);
+}
+
+.modal-header {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-header h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 17px;
+}
+
+.modal-body {
+  padding: 22px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 22px;
+  border-top: 1px solid var(--border-color);
+}
+
+/* TEXTOS */
+
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+/*TRANSICIONES GENERALES */
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+
+  transition:
+    background-color var(--theme-transition),
+    color var(--theme-transition);
+}
+
+/* VALERY POS - BOTONES POR FUNCIÓN*/
+
+/* GUARDAR */
+.btn-save {
+  background-color: var(--button-primary);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--theme-transition);
+}
+
+.btn-save:hover {
+  filter: brightness(1.08);
+}
+
+/* EDITAR */
+.btn-edit {
+  background-color: var(--color-lilac);
+  color: #26364D;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--theme-transition);
+}
+
+/* CANCELAR */
+.btn-cancel {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--theme-transition);
+}
+
+/* ELIMINAR */
+.btn-delete {
+  background-color: var(--color-error);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--theme-transition);
+}
+
+/* ESTADOS HOVER */
+.btn-edit:hover,
+.btn-delete:hover {
+  filter: brightness(1.08);
+}
+
+.btn-cancel:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--border-hover);
+}
+
+/* =========================================
+   VALERY POS - BOTONES POR MÓDULO
+========================================= */
+
+/* DROGUERÍA: TONO UNIFORME */
+
+.btn-drogueria {
+  background-color: #3978D5;
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--theme-transition);
+}
+
+.btn-drogueria:hover {
+  filter: brightness(1.08);
+}
+
+
+/* COSMÉTICOS: TONOS CREATIVOS */
+
+.btn-cosmeticos-lilac {
+  background-color: #B6A0EB;
+  color: #26364D;
+}
+
+.btn-cosmeticos-pink {
+  background-color: #FCE7F0;
+  color: #26364D;
+}
+
+.btn-cosmeticos-sky {
+  background-color: #83B8F5;
+  color: #26364D;
+}
+
+.btn-cosmeticos-mint {
+  background-color: #E8F5F0;
+  color: #26364D;
+}
+
+
+/* DASHBOARD: TONOS PASTEL */
+
+.btn-dashboard-green {
+  background-color: #DDF3E8;
+  color: #27664D;
+}
+
+.btn-dashboard-purple {
+  background-color: #EAE1FA;
+  color: #674A9B;
+}
+
+.btn-dashboard-blue {
+  background-color: #DFECFC;
+  color: #315E96;
+}
+
+
+/* ESTILOS COMPARTIDOS DE VARIANTES */
+
+.btn-cosmeticos-lilac,
+.btn-cosmeticos-pink,
+.btn-cosmeticos-sky,
+.btn-cosmeticos-mint,
+.btn-dashboard-green,
+.btn-dashboard-purple,
+.btn-dashboard-blue {
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 10px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--theme-transition);
+}
+
+.btn-cosmeticos-lilac:hover,
+.btn-cosmeticos-pink:hover,
+.btn-cosmeticos-sky:hover,
+.btn-cosmeticos-mint:hover,
+.btn-dashboard-green:hover,
+.btn-dashboard-purple:hover,
+.btn-dashboard-blue:hover {
+  filter: brightness(0.96);
+}
+
+/* =========================================
+   VALERY POS - TARJETAS POR MÓDULO
+========================================= */
+
+/* ESTRUCTURA GENERAL DE TARJETAS */
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.card-description {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.card-value {
+  color: var(--text-primary);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+}
+
+
+/* DROGUERÍA: IDENTIDAD AZUL */
+
+.card-drogueria {
+  border-top: 3px solid #3978D5;
+}
+
+
+/* COSMÉTICOS: IDENTIDAD CREATIVA */
+
+.card-cosmeticos-lilac {
+  border-top: 3px solid #B6A0EB;
+}
+
+.card-cosmeticos-pink {
+  border-top: 3px solid #E7A4C5;
+}
+
+.card-cosmeticos-sky {
+  border-top: 3px solid #83B8F5;
+}
+
+.card-cosmeticos-mint {
+  border-top: 3px solid #45D485;
+}
+
+
+/* DASHBOARD: TONOS PASTEL */
+
+.card-dashboard-green {
+  background-color: #DDF3E8;
+  border-color: #C5E8D5;
+  color: #27664D;
+}
+
+.card-dashboard-purple {
+  background-color: #EAE1FA;
+  border-color: #D9C9F3;
+  color: #674A9B;
+}
+
+.card-dashboard-blue {
+  background-color: #DFECFC;
+  border-color: #C9DDF7;
+  color: #315E96;
+}
+
+
+/* TEXTOS DE TARJETAS DEL DASHBOARD */
+
+.card-dashboard-green .card-title,
+.card-dashboard-purple .card-title,
+.card-dashboard-blue .card-title {
+  color: inherit;
+}
+
+.card-dashboard-green .card-value,
+.card-dashboard-purple .card-value,
+.card-dashboard-blue .card-value {
+  color: inherit;
+}
+
+
+/* TRANSICIONES */
+
+.card-drogueria,
+.card-cosmeticos-lilac,
+.card-cosmeticos-pink,
+.card-cosmeticos-sky,
+.card-cosmeticos-mint,
+.card-dashboard-green,
+.card-dashboard-purple,
+.card-dashboard-blue {
+  transition:
+    background-color var(--theme-transition),
+    border-color var(--theme-transition),
+    color var(--theme-transition),
+    box-shadow var(--theme-transition);
+}
+
 
 /* MODO OSCURO */
-[data-theme="dark"] {
-  color-scheme: dark;
 
-  /* Colores principales */
-  --blue-dark: #438EDB;
-  --blue-light: #77B2ED;
-  --purple-dark: #A78BDB;
-  --purple-light: #C2A7F4;
-  --green-dark: #8CCDAA;
-  --green-light: #B5E5CA;
-
-  /* Fondos y superficies */
-  --bg-primary: #171C29;
-  --bg-secondary: #202838;
-  --bg-sidebar: #1C2433;
-  --bg-card: #252D3D;
-
-  /* Textos */
-  --text-primary: #F3F5FA;
-  --text-secondary: #B6C0D0;
-  --text-muted: #8995A8;
-
-  /* Bordes */
-  --border-color: #374256;
-
-  /* Estados */
-  --success: #8CCDAA;
-  --warning: #F1BD68;
-  --danger: #F18B91;
-  --info: #77B2ED;
-
-  /* Cosméticos */
-  --cosmetics-pink: #875B73;
-  --cosmetics-lilac: #685486;
-  --cosmetics-peach: #80634F;
-  --cosmetics-bg: #302632;
-  --cosmetics-text: #F3D9E8;
+[data-theme="dark"] .card-dashboard-green {
+  background-color: #294438;
+  border-color: #3A6652;
+  color: #BDE8D0;
 }
 
-/* COLORES FUNCIONALES POR MÓDULO */
-:root {
-  --pharmacy-primary: #176B50;
-  --pharmacy-secondary: #8CCDAA;
+[data-theme="dark"] .card-dashboard-purple {
+  background-color: #3B3152;
+  border-color: #594875;
+  color: #D7C5F5;
+}
 
-  --cosmetics-primary: #A78BDB;
-  --cosmetics-secondary: #F0C9D9;
+[data-theme="dark"] .card-dashboard-blue {
+  background-color: #2D4059;
+  border-color: #405D7E;
+  color: #C4DCFA;
+}
+/* =========================================
+   VALERY POS - FORMULARIOS
+========================================= */
 
-  --sales-primary: #438EDB;
-  --sales-secondary: #49316F;
+/* CONTENEDOR DE CAMPO */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+/* ENFOQUE DEL CAMPO */
+
+.form-control:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(57, 120, 213, 0.12);
+}
+
+/* ÁREAS DE TEXTO */
+
+textarea.form-control {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* CAMPO CON ERROR */
+
+.form-control.is-invalid {
+  border-color: var(--color-error);
+}
+
+/* CAMPOS DESHABILITADOS */
+
+.form-control:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: var(--bg-secondary);
 }

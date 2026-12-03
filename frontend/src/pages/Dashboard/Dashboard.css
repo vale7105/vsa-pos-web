@@ -1,0 +1,1024 @@
+/* VALERY POS - DASHBOARD== */
+
+/* 1. ESTRUCTURA GENERAL */
+
+.dashboard-page {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  color: var(--text-primary, #26352d);
+}
+
+.dashboard-page * {
+  box-sizing: border-box;
+}
+
+/* 2. ENCABEZADO */
+
+.dashboard-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dashboard-heading h1 {
+  margin: 0;
+  color: var(--text-primary, #26352d);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.6px;
+}
+
+.dashboard-heading p {
+  margin: 7px 0 0;
+  color: var(--text-secondary, #758078);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 3. PESTAÑAS */
+
+.dashboard-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dashboard-tab {
+  min-width: 0;
+  min-height: 62px;
+  padding: 13px 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  border: 1px solid #e2e9e4;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #58675e;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dashboard-tab svg {
+  flex-shrink: 0;
+}
+
+.dashboard-tab:hover {
+  transform: translateY(-2px);
+  border-color: #a8cbb5;
+  background: #f7fbf8;
+}
+
+.dashboard-tab.active {
+  color: #ffffff;
+  background: #3978d5;
+  border-color: #3978d5;
+  box-shadow: 0 5px 13px rgba(57, 120, 213, 0.18);
+}
+
+.dashboard-tab:focus-visible,
+.income-filters button:focus-visible {
+  outline: 3px solid rgba(76, 145, 105, 0.35);
+  outline-offset: 3px;
+}
+
+/* 4. ENCABEZADOS DE SECCIÓN */
+
+.dashboard-section-heading {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.dashboard-section-heading h2,
+.income-heading h2 {
+  margin: 0;
+  color: var(--text-primary, #26352d);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.dashboard-section-heading p,
+.income-heading p {
+  margin: 6px 0 0;
+  color: var(--text-secondary, #78847c);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 5. INDICADORES */
+
+.dashboard-overview {
+  width: 100%;
+  min-width: 0;
+}
+
+.sales-indicators {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.sales-indicator {
+  min-width: 0;
+  min-height: 145px;
+  padding: 19px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sales-indicator:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 18px rgba(30, 55, 40, 0.08);
+}
+
+.sales-indicator.blue {
+  color: #3469b5;
+  background: #edf4ff;
+  border-color: #dce8ff;
+}
+
+.sales-indicator.teal {
+  color: #27877c;
+  background: #eaf7f5;
+  border-color: #d5ece7;
+}
+
+.sales-indicator.green {
+  color: #318354;
+  background: #edf8f0;
+  border-color: #d8ecdd;
+}
+
+.sales-indicator.purple {
+  color: #795cae;
+  background: #f3effb;
+  border-color: #e5dcf5;
+}
+
+.indicator-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.indicator-title {
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.indicator-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.indicator-value {
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 850;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.indicator-description {
+  font-size: 11px;
+  font-weight: 650;
+  opacity: 0.8;
+  line-height: 1.4;
+}
+
+/* 6. DISTRIBUCIÓN PRINCIPAL DEL INICIO */
+
+.dashboard-home-grid {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  grid-template-areas:
+    "ingresos productos"
+    "ventas ventas";
+  align-items: stretch;
+  gap: 21px;
+}
+
+.dashboard-home-main {
+  grid-area: ingresos;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+}
+
+.dashboard-home-products {
+  grid-area: productos;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-home-sales {
+  grid-area: ventas;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 7. INGRESOS */
+
+.income-section {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.income-heading {
+  width: 100%;
+  min-height: 54px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.income-filters {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid #e2e9e4;
+  border-radius: 11px;
+  background: #f1f5f2;
+}
+
+.income-filters button {
+  min-width: 55px;
+  padding: 9px 13px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #66746b;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.income-filters button:hover {
+  background: #e4ece6;
+}
+
+.income-filters button.active {
+  background: #3978d5;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(57, 120, 213, 0.15);
+}
+
+/* 8. PANELES */
+
+.dashboard-panel,
+.compact-section {
+  width: 100%;
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid #e3e9e5;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(34, 64, 47, 0.035);
+}
+
+.income-panel {
+  flex: 1;
+  min-height: 410px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 22px;
+}
+
+.compact-section {
+  padding: 19px;
+}
+
+.compact-section .dashboard-section-heading {
+  margin-bottom: 14px;
+}
+
+.compact-section .dashboard-section-heading h2 {
+  font-size: 16px;
+}
+
+/* 9. RESUMEN DE INGRESOS */
+
+.chart-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 22px;
+}
+
+.chart-summary span {
+  color: #718078;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.chart-summary strong {
+  color: #26352d;
+  font-size: clamp(26px, 2.5vw, 31px);
+  font-weight: 850;
+  letter-spacing: -0.5px;
+}
+
+.chart-summary small {
+  color: #89948d;
+  font-size: 11px;
+}
+
+/* 10. GRÁFICAS */
+
+.dashboard-chart {
+  width: 100%;
+  min-width: 0;
+  height: 235px;
+  min-height: 220px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 12px;
+  padding: 12px 5px 0;
+}
+
+.dashboard-chart-group {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dashboard-chart-value {
+  max-width: 100%;
+  color: #65736b;
+  font-size: 10px;
+  font-weight: 750;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-chart-track {
+  width: min(100%, 37px);
+  height: 150px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 9px 9px 5px 5px;
+  background: #eff4f0;
+  overflow: hidden;
+}
+
+.dashboard-chart-bar {
+  width: 100%;
+  min-height: 3px;
+  border-radius: 9px 9px 5px 5px;
+  transition: height 0.3s ease;
+}
+
+.dashboard-chart-label {
+  color: #66746b;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.dashboard-chart.blue .dashboard-chart-bar {
+  background: linear-gradient(180deg, #79aef0, #477dcc);
+}
+
+.dashboard-chart.green .dashboard-chart-bar {
+  background: linear-gradient(180deg, #79d3a0, #35a574);
+}
+
+.dashboard-chart.purple .dashboard-chart-bar {
+  background: linear-gradient(180deg, #b6a1df, #8a70bc);
+}
+
+.dashboard-chart.teal .dashboard-chart-bar {
+  background: linear-gradient(180deg, #83c9bd, #4b9d91);
+}
+
+/* 11. TABLAS Y CONTENIDO */
+
+.dashboard-content-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-home-side .dashboard-content-section {
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard-home-side .dashboard-section-heading {
+  margin-bottom: 14px;
+}
+
+.dashboard-home-side .dashboard-section-heading h2 {
+  font-size: 16px;
+}
+
+.dashboard-table-container {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid #e5eae6;
+  border-radius: 12px;
+  scrollbar-width: thin;
+}
+
+.dashboard-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  font-size: 12px;
+}
+
+.dashboard-table th {
+  padding: 13px 11px;
+  background: #f3f6f3;
+  color: #66746b;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.dashboard-table td {
+  padding: 14px 11px;
+  border-top: 1px solid #e9eeea;
+  color: #69776e;
+  vertical-align: middle;
+  line-height: 1.5;
+}
+
+.dashboard-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.dashboard-table tbody tr:hover {
+  background: #f8fbf9;
+}
+
+.table-main-text {
+  color: #26352d !important;
+  font-weight: 750;
+}
+
+.table-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.table-date small {
+  color: #87928a;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* 12. ETIQUETAS */
+
+.product-module {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.pharmacy-module {
+  color: #3974c0;
+  background: #eaf2ff;
+}
+
+.cosmetics-module {
+  color: #8654ba;
+  background: #f3eaff;
+}
+
+/* 13. ESTADOS */
+
+.dashboard-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.dashboard-status.out-of-stock {
+  color: #b63e49;
+  background: #ffeaec;
+}
+
+.dashboard-status.low-stock,
+.dashboard-status.pending {
+  color: #a97519;
+  background: #fff4dc;
+}
+
+.dashboard-status.near-expiry {
+  color: #8957ae;
+  background: #f4eaff;
+}
+
+.dashboard-status.received {
+  color: #258b5b;
+  background: #e6f7ed;
+}
+
+.dashboard-status.in-progress {
+  color: #3974c0;
+  background: #eaf2ff;
+}
+
+/* 14. PANELES DE INVENTARIO, PROVEEDORES Y CLIENTES */
+
+.dashboard-two-columns {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 20px;
+}
+
+.dashboard-two-columns > .dashboard-panel {
+  min-width: 0;
+  min-height: 320px;
+  height: 100%;
+}
+
+.inventory-summary-panel,
+.supplier-summary-panel,
+.customer-summary-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 15. RESÚMENES CON ICONOS */
+
+.summary-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summary-list > div {
+  min-height: 52px;
+  padding: 9px 3px;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  border-bottom: 1px solid #e9eeea;
+  color: #68756c;
+  font-size: 13px;
+}
+
+.summary-list > div:last-child {
+  border-bottom: none;
+}
+
+.summary-list strong {
+  color: #26352d;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.summary-list-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+}
+
+.summary-list-icon.available {
+  color: #29945b;
+  background: #e8f8ef;
+}
+
+.summary-list-icon.warning {
+  color: #bd861f;
+  background: #fff4dc;
+}
+
+.summary-list-icon.unavailable {
+  color: #c44c56;
+  background: #ffeaec;
+}
+
+.summary-list-icon.expiry {
+  color: #8059bd;
+  background: #f2ebff;
+}
+
+/* 16. NOTA INFORMATIVA */
+
+.dashboard-footer-note {
+  width: 100%;
+  padding: 17px 20px;
+  border: 1px solid #d9eee1;
+  border-left: 4px solid #43b77b;
+  border-radius: 13px;
+  background: #f0faf4;
+}
+
+.dashboard-footer-note strong {
+  color: #287c50;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.dashboard-footer-note p {
+  margin: 6px 0 0;
+  color: #61796a;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+/* =====================================================
+   17. MODO OSCURO
+===================================================== */
+
+[data-theme='dark'] .dashboard-page {
+  color: #f1f3f2;
+}
+
+[data-theme='dark'] .dashboard-heading h1,
+[data-theme='dark'] .dashboard-heading p,
+[data-theme='dark'] .dashboard-section-heading h2,
+[data-theme='dark'] .dashboard-section-heading p,
+[data-theme='dark'] .income-heading h2,
+[data-theme='dark'] .income-heading p,
+[data-theme='dark'] .chart-summary span,
+[data-theme='dark'] .chart-summary strong,
+[data-theme='dark'] .chart-summary small,
+[data-theme='dark'] .summary-list > div,
+[data-theme='dark'] .summary-list strong,
+[data-theme='dark'] .table-main-text {
+  color: #f1f3f2 !important;
+}
+
+[data-theme='dark'] .dashboard-tab {
+  background: #29323e;
+  border-color: #46545f;
+  color: #e7ece9;
+}
+
+[data-theme='dark'] .dashboard-tab:hover {
+  background: #35414b;
+  border-color: #63766c;
+}
+
+[data-theme='dark'] .dashboard-tab.active {
+  background: #3f7a82;
+  border-color: #3f7a82;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .dashboard-panel,
+[data-theme='dark'] .compact-section {
+  background: #29323e;
+  border-color: #46545f;
+  box-shadow: 0 4px 13px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme='dark'] .sales-indicator.blue {
+  background: #3a606e;
+  border-color: #4c6d78;
+  color: #f1f4f4;
+}
+
+[data-theme='dark'] .sales-indicator.teal {
+  background: #4f3656;
+  border-color: #69536f;
+  color: #f3edf5;
+}
+
+[data-theme='dark'] .sales-indicator.green {
+  background: #30554d;
+  border-color: #4b6b5d;
+  color: #edf5ef;
+}
+
+[data-theme='dark'] .sales-indicator.purple {
+  background: #593a56;
+  border-color: #70536b;
+  color: #f3edf5;
+}
+
+[data-theme='dark'] .indicator-icon {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+}
+
+[data-theme='dark'] .income-filters {
+  background: #202a32;
+  border-color: #46545f;
+}
+
+[data-theme='dark'] .income-filters button {
+  color: #e4eae6;
+}
+
+[data-theme='dark'] .income-filters button:hover {
+  background: #35414b;
+}
+
+[data-theme='dark'] .income-filters button.active {
+  background: #465e72;
+  color: #ffffff;
+}
+
+[data-theme='dark'] .dashboard-chart-track {
+  background: #3b424a;
+}
+
+[data-theme='dark'] .dashboard-chart-value,
+[data-theme='dark'] .dashboard-chart-label {
+  color: #e0e6e2;
+}
+
+[data-theme='dark'] .dashboard-chart.blue .dashboard-chart-bar {
+  background: linear-gradient(180deg, #7897b8, #526f91);
+}
+
+[data-theme='dark'] .dashboard-chart.green .dashboard-chart-bar {
+  background: linear-gradient(180deg, #7c9d83, #587d64);
+}
+
+[data-theme='dark'] .dashboard-chart.purple .dashboard-chart-bar {
+  background: linear-gradient(180deg, #9986ad, #75638c);
+}
+
+[data-theme='dark'] .dashboard-chart.teal .dashboard-chart-bar {
+  background: linear-gradient(180deg, #78a49c, #547e76);
+}
+
+[data-theme='dark'] .dashboard-table-container {
+  border-color: #46545f;
+}
+
+[data-theme='dark'] .dashboard-table th {
+  background: #3b4654;
+  color: #edf1ef;
+}
+
+[data-theme='dark'] .dashboard-table td {
+  color: #e0e6e2;
+  border-color: #414e56;
+}
+
+[data-theme='dark'] .dashboard-table tbody tr:hover {
+  background: #35414b;
+}
+
+[data-theme='dark'] .table-date small {
+  color: #c3ccc6;
+}
+
+[data-theme='dark'] .pharmacy-module {
+  color: #d9e8ff;
+  background: #354454;
+}
+
+[data-theme='dark'] .cosmetics-module {
+  color: #eadbff;
+  background: #443b4d;
+}
+
+[data-theme='dark'] .dashboard-status.out-of-stock {
+  color: #f2c4c7;
+  background: #493336;
+}
+
+[data-theme='dark'] .dashboard-status.low-stock,
+[data-theme='dark'] .dashboard-status.pending {
+  color: #f0d9a6;
+  background: #48402f;
+}
+
+[data-theme='dark'] .dashboard-status.near-expiry {
+  color: #e1c9f1;
+  background: #443a4d;
+}
+
+[data-theme='dark'] .dashboard-status.received {
+  color: #c5e8d0;
+  background: #34453a;
+}
+
+[data-theme='dark'] .dashboard-status.in-progress {
+  color: #d2e3f7;
+  background: #354454;
+}
+
+[data-theme='dark'] .summary-list > div {
+  border-color: #46545f;
+}
+
+[data-theme='dark'] .summary-list-icon.available {
+  color: #d0e8d6;
+  background: #344d40;
+}
+
+[data-theme='dark'] .summary-list-icon.warning {
+  color: #f0d9a6;
+  background: #48402f;
+}
+
+[data-theme='dark'] .summary-list-icon.unavailable {
+  color: #f2c4c7;
+  background: #493336;
+}
+
+[data-theme='dark'] .summary-list-icon.expiry {
+  color: #e1c9f1;
+  background: #443a4d;
+}
+
+[data-theme='dark'] .dashboard-footer-note {
+  background: #303b32;
+  border-color: #48574a;
+  border-left-color: #718b74;
+}
+
+[data-theme='dark'] .dashboard-footer-note strong,
+[data-theme='dark'] .dashboard-footer-note p {
+  color: #edf2ee;
+}
+
+/* =====================================================
+   18. RESPONSIVE
+===================================================== */
+
+@media (max-width: 1150px) {
+  .sales-indicators {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-two-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 850px) {
+  .dashboard-home-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "ingresos"
+      "productos"
+      "ventas";
+  }
+
+  .dashboard-home-main,
+  .dashboard-home-products,
+  .dashboard-home-sales {
+    width: 100%;
+  }
+
+  .income-panel {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 750px) {
+  .dashboard-page {
+    gap: 19px;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 23px;
+  }
+
+  .dashboard-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .dashboard-tab {
+    min-height: 55px;
+    padding: 10px;
+    font-size: 13px;
+    gap: 8px;
+  }
+
+  .income-heading {
+    flex-direction: column;
+  }
+
+  .dashboard-panel,
+  .compact-section {
+    padding: 16px;
+  }
+
+  .dashboard-two-columns > .dashboard-panel {
+    min-height: auto;
+  }
+
+  .dashboard-chart {
+    height: 215px;
+    min-height: 205px;
+    gap: 7px;
+  }
+
+  .dashboard-chart-track {
+    width: min(100%, 30px);
+  }
+
+  .dashboard-chart-value {
+    font-size: 9px;
+  }
+
+  .dashboard-table {
+    min-width: 480px;
+  }
+
+  .dashboard-footer-note {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 420px) {
+  .sales-indicators {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sales-indicator {
+    min-height: 125px;
+  }
+
+  .dashboard-tab {
+    font-size: 12px;
+  }
+
+  .income-filters {
+    width: 100%;
+  }
+
+  .income-filters button {
+    flex: 1;
+  }
+}
+
+/* 19. ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page *,
+  .dashboard-page *::before,
+  .dashboard-page *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

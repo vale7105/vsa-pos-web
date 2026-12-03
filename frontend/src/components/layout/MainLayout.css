@@ -1,0 +1,55 @@
+
+/* =================================
+   VALERY POS - MAIN LAYOUT
+================================= */
+
+.main-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg-primary);
+  overflow-x: clip;
+
+  transition: background-color var(--theme-transition);
+}
+
+/* CONTENIDO PRINCIPAL */
+
+.main-layout-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+/* ÁREA DE LOS MÓDULOS */
+
+.main-layout-body {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+
+  padding: 26px 28px;
+  box-sizing: border-box;
+
+  background: var(--bg-primary);
+
+  transition: background-color var(--theme-transition);
+}
+
+/* TABLETS */
+
+@media (max-width: 768px) {
+  .main-layout-body {
+    padding: 18px;
+  }
+}
+
+/* CELULARES */
+
+@media (max-width: 480px) {
+  .main-layout-body {
+    padding: 14px 12px;
+  }
+}
