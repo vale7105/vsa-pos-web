@@ -1,13 +1,12 @@
-
 # VALERY POS
 
-Sistema de punto de venta (POS) para la gestión integral de inventario, ventas y operaciones comerciales de Droguería y Colmena Valery.
+Sistema de punto de venta (POS) para la gestión integral de inventario, ventas y operaciones comerciales de **Droguería y Colmena Valery**.
 
 ## Descripción
 
 VALERY POS es un sistema híbrido diseñado para centralizar y optimizar los procesos administrativos y comerciales del negocio. Contará con una plataforma web y una aplicación móvil conectadas a un mismo backend y base de datos.
 
-El sistema busca facilitar el control de productos, existencias, proveedores, entradas de mercancía, ventas y reportes, mediante una interfaz moderna, intuitiva y adaptable a diferentes dispositivos.
+El sistema facilita el control de productos, existencias, proveedores, entradas de mercancía, ventas, caja y reportes, mediante una interfaz moderna, intuitiva y adaptable a diferentes dispositivos.
 
 ## Objetivo general
 
@@ -28,7 +27,7 @@ Desarrollar un sistema POS que permita gestionar de manera eficiente los proceso
 - Expo
 - React Navigation
 
-### Backend y base de datos
+### Backend y base de datos (planeado)
 - Supabase
 - PostgreSQL
 - Supabase Auth
@@ -36,26 +35,34 @@ Desarrollar un sistema POS que permita gestionar de manera eficiente los proceso
 - Supabase Edge Functions
 
 ### Herramientas
-- Git
-- GitHub
+- Git y GitHub
 - Visual Studio Code
-- Node.js
-- npm
+- Node.js y npm
 
 ## Módulos del sistema
 
-- Autenticación y control de acceso.
-- Panel principal y estadísticas.
-- Gestión de inventario.
-- Registro y edición de productos.
-- Gestión de proveedores.
-- Entradas de mercancía.
-- Registro y administración de ventas.
-- Facturación e impresión de comprobantes.
-- Alertas de existencias y vencimientos.
-- Gestión de cosméticos y productos de cuidado personal.
-- Reportes y consultas.
-- Configuración del sistema.
+| Módulo | Descripción |
+|---|---|
+| Autenticación y control de acceso | Registro, inicio de sesión y roles de usuario. |
+| Panel principal | Dashboard con estadísticas del negocio. |
+| Droguería y Cosméticos | Catálogos de productos con precios, existencias, lotes y vencimientos. |
+| Inventario | Control de existencias compartido entre los catálogos. |
+| Ventas | Carrito, búsqueda por nombre o código de barras, descuento automático de existencias, historial y comprobantes. |
+| Caja | Apertura con conteo de billetes y monedas, turnos, entrega y recepción entre cajeras, ingresos y retiros, cierre con diferencia y comprobante PDF. |
+| Proveedores | Gestión de proveedores. |
+| Recepción de mercancía | Registro de entradas de mercancía. |
+| Alertas | Existencias bajas y productos próximos a vencer. |
+| Reportes | Consultas y exportación de información. |
+| Usuarios | Administración de cuentas y roles. |
+| Configuración | Ajustes del sistema. |
+
+### Detalles de Ventas y Caja
+
+- **Métodos de pago:** efectivo (con cálculo de cambio), transferencia, QR, tarjeta débito y tarjeta crédito.
+- **Validaciones de venta:** no permite vender productos vencidos, sin existencias o con precio modificado, ni registrar ventas sin una caja abierta y un turno activo del usuario.
+- **Comprobantes:** comprobante interno de venta imprimible (no corresponde a factura electrónica DIAN).
+- **Exportaciones:** historial de ventas en PDF y Excel (CSV), y reportes de caja en PDF y Excel.
+- **Turnos de caja:** cada venta queda asociada a la caja y al turno de quien la registra, y la entrega de turno requiere que otra persona confirme la recepción.
 
 ## Arquitectura
 
@@ -80,17 +87,45 @@ VSA/
 └── shared/
 ```
 
+## Instalación y ejecución (frontend web)
+
+Requisitos: [Node.js](https://nodejs.org/) y npm.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Para generar la versión de producción:
+
+```bash
+npm run build
+```
+
 ## Roles de usuario
 
 - Administrador.
-- Vendedora.
+- Cajera / Vendedora.
 
 ## Estado del proyecto
 
-**En desarrollo.**
+🚧 **En desarrollo.**
 
-Actualmente se encuentra creada la estructura inicial del proyecto, configurado el entorno de desarrollo web y establecido el control de versiones con Git y GitHub.
+**Avances actuales**
+
+- Estructura inicial del proyecto y control de versiones con Git y GitHub.
+- Entorno de desarrollo web configurado.
+- Interfaz web con los módulos principales.
+- Módulos de **Ventas** y **Caja** funcionales, con turnos, entregas y exportaciones.
+- Autenticación local con roles para pruebas.
+
+**Pendiente**
+
+- Integración con Supabase (autenticación, base de datos, RLS y Edge Functions). Por ahora los datos se guardan localmente en el navegador, como prototipo.
+- Aplicación móvil.
+- Reportes avanzados.
 
 ---
 
-Desarrollado para **Droguería y Colmena Valery**.
+Desarrollado para Droguería y Colmena Valery.
