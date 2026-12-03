@@ -1,4 +1,5 @@
-import { useState } from 'react'
+
+import { useEffect, useMemo, useState } from 'react'
 import {
   LayoutDashboard,
   Package,
@@ -12,19 +13,19 @@ import {
   AlertTriangle,
   PackageX,
   Clock,
-  Receipt,
   UserPlus,
   Wallet,
   FileText,
   ArrowDownToLine,
-  ArrowUpFromLine,
   RotateCcw,
 } from 'lucide-react'
 
 import type { LucideIcon } from 'lucide-react'
+import { useSharedProducts } from '../../services/sharedProducts'
 import './Dashboard.css'
 
 type DashboardView = 'inicio' | 'inventario' | 'proveedores' | 'clientes'
+type IncomePeriod = 'day' | 'week' | 'month'
 
 interface IndicatorCardProps {
   title: string
@@ -39,9 +40,201 @@ interface ChartItem {
   value: number
 }
 
-/* =====================================================
-   TARJETAS DE INDICADORES
-===================================================== */
+interface DashboardProduct {
+  id: number
+  name: string
+  barcode: string
+  category?: string
+  stock: number
+  minimumStock: number
+  expiration?: string
+  salePrice: number
+  laboratory?: string
+  brand?: string
+  module: 'Droguería' | 'Cosméticos'
+}
+
+interface SaleItem {
+  productId: number
+  module: 'drogueria' | 'cosmeticos'
+  name: string
+  description: string
+  barcode: string
+  batch: string
+  expiration: string
+  quantity: number
+  unitPrice: number
+  subtotal: number
+}
+
+interface Sale {
+  id: string
+  receiptNumber: string
+  date: string
+  customerId: string | null
+  customerName: string
+  customerDocument: string
+  items: SaleItem[]
+  subtotal: number
+  total: number
+  paymentMethod: string
+  amountReceived: number
+  change: number
+  status: 'Completada'
+}
+
+interface Customer {
+  id: string
+  name: string
+  documentType: string
+  documentNumber: string
+  phone: string
+  email: string
+  address: string
+  notes: string
+  status: 'Activo' | 'Inactivo'
+  createdAt: string
+  purchaseCount: number
+  totalSpent: number
+}
+
+interface Supplier {
+  id: number
+  name: string
+  identification: string
+  phone: string
+  email: string
+  address: string
+  contact: string
+  products: string[]
+  orders: number
+  received: number
+  status: 'Activo' | 'Inactivo'
+  createdAt: string
+  updatedAt: string
+}
+
+const SALES_STORAGE_KEY = 'valery-pos-sales'
+const CUSTOMERS_STORAGE_KEY = 'valery-pos-customers'
+const SUPPLIERS_STORAGE_KEY = 'valery-pos-suppliers'
+const INVENTORY_HISTORY_KEY = 'valery-pos-inventory-history'
+
+const EMPTY_DRUG_PRODUCTS: DashboardProduct[] = []
+const EMPTY_COSMETIC_PRODUCTS: DashboardProduct[] = []
+
+/*  1. LECTURA SEGURA DEL ALMACENAMIENTO */
+
+function readStorage<T>(key: string): T[] {
+  try {
+    const saved = localStorage.getItem(key)
+    if (!saved) return []
+
+    const parsed = JSON.parse(saved)
+    return Array.isArray(parsed) ? parsed : []
+  } catch (error) {
+    console.error(`No se pudo leer ${key}:`, error)
+    return []
+  }
+}
+
+/*  2. FECHAS Y FORMATO */
+
+function formatCOP(value: number) {
+  return new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    maximumFractionDigits: 0,
+  }).format(Number(value) || 0)
+}
+
+function parseDate(value: string) {
+  if (!value) return null
+
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? null : date
+}
+
+function formatDate(value: string) {
+  const date = parseDate(value)
+  if (!date) return 'Sin fecha'
+
+  return date.toLocaleDateString('es-CO')
+}
+
+function formatTime(value: string) {
+  const date = parseDate(value)
+  if (!date) return ''
+
+  return date.toLocaleTimeString('es-CO', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+function getLocalDateKey(date: Date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+function getStartOfWeek(date: Date) {
+  const result = new Date(date)
+  result.setHours(0, 0, 0, 0)
+
+  const day = result.getDay()
+  const difference = day === 0 ? -6 : 1 - day
+
+  result.setDate(result.getDate() + difference)
+  return result
+}
+
+function isSameDay(first: Date, second: Date) {
+  return getLocalDateKey(first) === getLocalDateKey(second)
+}
+
+function isInCurrentWeek(date: Date, today: Date) {
+  const start = getStartOfWeek(today)
+  const end = new Date(start)
+  end.setDate(end.getDate() + 7)
+
+  return date >= start && date < end
+}
+
+function isInCurrentMonth(date: Date, today: Date) {
+  return (
+    date.getFullYear() === today.getFullYear() &&
+    date.getMonth() === today.getMonth()
+  )
+}
+
+/*  3. ESTADO DE LOS PRODUCTOS */
+
+function getProductStatus(product: DashboardProduct) {
+  if (product.stock <= 0) return 'Agotado'
+  if (product.stock <= product.minimumStock) return 'Stock bajo'
+
+  if (product.expiration) {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+
+    const expiration = new Date(`${product.expiration}T00:00:00`)
+
+    if (!Number.isNaN(expiration.getTime())) {
+      const days = Math.ceil(
+        (expiration.getTime() - today.getTime()) / 86400000,
+      )
+
+      if (days < 0) return 'Vencido'
+      if (days <= 60) return 'Próximo a vencer'
+    }
+  }
+
+  return 'Disponible'
+}
+
+/*  4. TARJETAS DE INDICADORES */
 
 function IndicatorCard({
   title,
@@ -65,9 +258,7 @@ function IndicatorCard({
   )
 }
 
-/* =====================================================
-   GRÁFICA DE BARRAS
-===================================================== */
+/*  5. GRÁFICA DE BARRAS */
 
 interface BarChartProps {
   data: ChartItem[]
@@ -101,18 +292,14 @@ function BarChart({
             />
           </div>
 
-          <span className="dashboard-chart-label">
-            {item.label}
-          </span>
+          <span className="dashboard-chart-label">{item.label}</span>
         </div>
       ))}
     </div>
   )
 }
 
-/* =====================================================
-   PESTAÑAS DEL DASHBOARD
-===================================================== */
+/*  6. PESTAÑAS */
 
 interface DashboardTabProps {
   view: DashboardView
@@ -144,56 +331,220 @@ function DashboardTab({
   )
 }
 
-/* =====================================================
-   FORMATO DE MONEDA COLOMBIANA
-===================================================== */
-
-const formatCOP = (value: number) =>
-  new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    maximumFractionDigits: 0,
-  }).format(value)
-
-/* =====================================================
-   COMPONENTE PRINCIPAL
-===================================================== */
+/*  7. COMPONENTE PRINCIPAL */
 
 function Dashboard() {
   const [currentView, setCurrentView] =
     useState<DashboardView>('inicio')
 
-  const [incomePeriod, setIncomePeriod] = useState<
-    'day' | 'week' | 'month'
-  >('week')
+  const [incomePeriod, setIncomePeriod] =
+    useState<IncomePeriod>('week')
 
-  /* INGRESOS */
+  const [refreshKey, setRefreshKey] = useState(0)
 
-  const incomeData: Record<'day' | 'week' | 'month', ChartItem[]> = {
-    day: [
-      { label: '8 AM', value: 120000 },
-      { label: '10 AM', value: 280000 },
-      { label: '12 PM', value: 190000 },
-      { label: '2 PM', value: 350000 },
-      { label: '4 PM', value: 260000 },
-      { label: '6 PM', value: 420000 },
-    ],
-    week: [
-      { label: 'Lun', value: 450000 },
-      { label: 'Mar', value: 620000 },
-      { label: 'Mié', value: 380000 },
-      { label: 'Jue', value: 750000 },
-      { label: 'Vie', value: 580000 },
-      { label: 'Sáb', value: 900000 },
-      { label: 'Dom', value: 300000 },
-    ],
-    month: [
-      { label: 'Sem. 1', value: 2200000 },
-      { label: 'Sem. 2', value: 3100000 },
-      { label: 'Sem. 3', value: 2700000 },
-      { label: 'Sem. 4', value: 3900000 },
-    ],
-  }
+  /*  8. CATÁLOGOS COMPARTIDOS */
+
+  const [drugProducts] = useSharedProducts<DashboardProduct>(
+    'drogueria',
+    EMPTY_DRUG_PRODUCTS,
+    false,
+  )
+
+  const [cosmeticProducts] = useSharedProducts<DashboardProduct>(
+    'cosmeticos',
+    EMPTY_COSMETIC_PRODUCTS,
+    false,
+  )
+
+  /*  9. ACTUALIZACIÓN DE INFORMACIÓN LOCAL */
+
+  useEffect(() => {
+    const refreshData = () => {
+      setRefreshKey((current) => current + 1)
+    }
+
+    const handleStorage = (event: StorageEvent) => {
+      if (
+        !event.key ||
+        [
+          SALES_STORAGE_KEY,
+          CUSTOMERS_STORAGE_KEY,
+          SUPPLIERS_STORAGE_KEY,
+          INVENTORY_HISTORY_KEY,
+        ].includes(event.key)
+      ) {
+        refreshData()
+      }
+    }
+
+    window.addEventListener('storage', handleStorage)
+    window.addEventListener('focus', refreshData)
+    window.addEventListener('valery-pos-sales-updated', refreshData)
+    window.addEventListener('valery-pos-customers-updated', refreshData)
+    window.addEventListener('valery-pos-suppliers-updated', refreshData)
+
+    return () => {
+      window.removeEventListener('storage', handleStorage)
+      window.removeEventListener('focus', refreshData)
+      window.removeEventListener('valery-pos-sales-updated', refreshData)
+      window.removeEventListener('valery-pos-customers-updated', refreshData)
+      window.removeEventListener('valery-pos-suppliers-updated', refreshData)
+    }
+  }, [])
+
+  /*  10. DATOS REALES DE LOCALSTORAGE */
+
+  const sales = useMemo(
+    () => readStorage<Sale>(SALES_STORAGE_KEY),
+    [refreshKey],
+  )
+
+  const customers = useMemo(
+    () => readStorage<Customer>(CUSTOMERS_STORAGE_KEY),
+    [refreshKey],
+  )
+
+  const suppliers = useMemo(
+    () => readStorage<Supplier>(SUPPLIERS_STORAGE_KEY),
+    [refreshKey],
+  )
+
+  const inventoryHistory = useMemo(
+    () => readStorage<{
+      id: number
+      date: string
+      difference: number
+    }>(INVENTORY_HISTORY_KEY),
+    [refreshKey],
+  )
+
+  /*  11. UNIFICAR PRODUCTOS */
+
+  const products = useMemo<DashboardProduct[]>(() => {
+    const drogueria = drugProducts.map((product) => ({
+      ...product,
+      module: 'Droguería' as const,
+      stock: Number(product.stock) || 0,
+      minimumStock: Number(product.minimumStock) || 0,
+      salePrice: Number(product.salePrice) || 0,
+    }))
+
+    const cosmeticos = cosmeticProducts.map((product) => ({
+      ...product,
+      module: 'Cosméticos' as const,
+      stock: Number(product.stock) || 0,
+      minimumStock: Number(product.minimumStock) || 0,
+      salePrice: Number(product.salePrice) || 0,
+    }))
+
+    return [...drogueria, ...cosmeticos]
+  }, [drugProducts, cosmeticProducts])
+
+  /*  12. FECHAS DEL PERÍODO */
+
+  const today = new Date()
+
+  const todaySales = sales.filter((sale) => {
+    const date = parseDate(sale.date)
+    return date && isSameDay(date, today)
+  })
+
+  const weekSales = sales.filter((sale) => {
+    const date = parseDate(sale.date)
+    return date && isInCurrentWeek(date, today)
+  })
+
+  const monthSales = sales.filter((sale) => {
+    const date = parseDate(sale.date)
+    return date && isInCurrentMonth(date, today)
+  })
+
+  const totalToday = todaySales.reduce(
+    (total, sale) => total + (Number(sale.total) || 0),
+    0,
+  )
+
+  const totalWeek = weekSales.reduce(
+    (total, sale) => total + (Number(sale.total) || 0),
+    0,
+  )
+
+  const totalMonth = monthSales.reduce(
+    (total, sale) => total + (Number(sale.total) || 0),
+    0,
+  )
+
+  /*  13. GRÁFICA DE INGRESOS */
+
+  const incomeData = useMemo<Record<IncomePeriod, ChartItem[]>>(() => {
+    const dayHours = [
+      { label: '8 AM', hour: 8 },
+      { label: '10 AM', hour: 10 },
+      { label: '12 PM', hour: 12 },
+      { label: '2 PM', hour: 14 },
+      { label: '4 PM', hour: 16 },
+      { label: '6 PM', hour: 18 },
+    ]
+
+    const dailyData = dayHours.map((slot) => ({
+      label: slot.label,
+      value: todaySales.reduce((total, sale) => {
+        const date = parseDate(sale.date)
+        if (!date) return total
+
+        const saleHour = date.getHours()
+        return saleHour >= slot.hour && saleHour < slot.hour + 2
+          ? total + (Number(sale.total) || 0)
+          : total
+      }, 0),
+    }))
+
+    const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+
+    const weeklyData = weekdays.map((label, index) => {
+      const start = getStartOfWeek(today)
+      const targetDate = new Date(start)
+      targetDate.setDate(start.getDate() + index)
+      const targetKey = getLocalDateKey(targetDate)
+
+      return {
+        label,
+        value: weekSales.reduce((total, sale) => {
+          const date = parseDate(sale.date)
+          return date && getLocalDateKey(date) === targetKey
+            ? total + (Number(sale.total) || 0)
+            : total
+        }, 0),
+      }
+    })
+
+    const monthlyData = Array.from({ length: 4 }, (_, index) => {
+      const weekNumber = index + 1
+
+      return {
+        label: `Sem. ${weekNumber}`,
+        value: monthSales.reduce((total, sale) => {
+          const date = parseDate(sale.date)
+          if (!date) return total
+
+          const saleWeek = Math.min(
+            Math.ceil(date.getDate() / 7),
+            4,
+          )
+
+          return saleWeek === weekNumber
+            ? total + (Number(sale.total) || 0)
+            : total
+        }, 0),
+      }
+    })
+
+    return {
+      day: dailyData,
+      week: weeklyData,
+      month: monthlyData,
+    }
+  }, [sales, refreshKey])
 
   const currentIncomeData = incomeData[incomePeriod]
 
@@ -202,306 +553,356 @@ function Dashboard() {
     0,
   )
 
-  /* INDICADORES GENERALES */
+  /*  14. INDICADORES GENERALES */
 
   const generalIndicators: IndicatorCardProps[] = [
     {
       title: 'Ventas de hoy',
-      value: formatCOP(0),
-      description: 'Total de ventas del día',
+      value: formatCOP(totalToday),
+      description: `${todaySales.length} transacciones realizadas hoy`,
       Icon: ShoppingCart,
       color: 'blue',
     },
     {
       title: 'Ventas de la semana',
-      value: formatCOP(0),
-      description: 'Acumulado de la semana',
+      value: formatCOP(totalWeek),
+      description: `${weekSales.length} transacciones esta semana`,
       Icon: CalendarDays,
       color: 'teal',
     },
     {
       title: 'Ventas del mes',
-      value: formatCOP(0),
-      description: 'Acumulado mensual',
+      value: formatCOP(totalMonth),
+      description: `${monthSales.length} transacciones este mes`,
       Icon: ChartNoAxesColumnIncreasing,
       color: 'green',
     },
     {
       title: 'Transacciones',
-      value: '0',
-      description: 'Ventas realizadas',
+      value: String(sales.length),
+      description: 'Ventas registradas en el sistema',
       Icon: ClipboardList,
       color: 'purple',
     },
   ]
 
-  /* INVENTARIO */
+  /*  15. INDICADORES DE INVENTARIO */
+
+  const availableCount = products.filter(
+    (product) => product.stock > 0,
+  ).length
+
+  const lowStockProducts = products.filter(
+    (product) =>
+      product.stock > 0 &&
+      product.stock <= product.minimumStock,
+  )
+
+  const outOfStockProducts = products.filter(
+    (product) => product.stock <= 0,
+  )
+
+  const expiringProducts = products.filter((product) => {
+    const status = getProductStatus(product)
+    return status === 'Próximo a vencer' || status === 'Vencido'
+  })
 
   const inventoryIndicators: IndicatorCardProps[] = [
     {
       title: 'Productos registrados',
-      value: '0',
+      value: String(products.length),
       description: 'Referencias en el sistema',
       Icon: Package,
       color: 'blue',
     },
     {
       title: 'Productos disponibles',
-      value: '0',
-      description: 'Con existencias en bodega',
+      value: String(availableCount),
+      description: 'Referencias con existencias',
       Icon: PackageCheck,
       color: 'green',
     },
     {
       title: 'Stock bajo',
-      value: '0',
+      value: String(lowStockProducts.length),
       description: 'Necesitan reposición',
       Icon: AlertTriangle,
       color: 'teal',
     },
     {
       title: 'Productos agotados',
-      value: '0',
+      value: String(outOfStockProducts.length),
       description: 'Sin existencias',
       Icon: PackageX,
       color: 'purple',
     },
   ]
 
-  const inventoryMovement: ChartItem[] = [
-    { label: 'Lun', value: 18 },
-    { label: 'Mar', value: 25 },
-    { label: 'Mié', value: 14 },
-    { label: 'Jue', value: 32 },
-    { label: 'Vie', value: 27 },
-    { label: 'Sáb', value: 40 },
-    { label: 'Dom', value: 12 },
-  ]
+  const inventoryMovement: ChartItem[] = useMemo(() => {
+    const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+    const start = getStartOfWeek(today)
 
-  const inventoryAlerts = [
-    {
-      product: 'Acetaminofén 500 mg',
-      category: 'Droguería',
-      quantity: 5,
-      minimum: 20,
-      status: 'Stock bajo',
-    },
-    {
-      product: 'Alcohol antiséptico',
-      category: 'Droguería',
-      quantity: 0,
-      minimum: 10,
-      status: 'Agotado',
-    },
-    {
-      product: 'Protector solar',
-      category: 'Cosméticos',
-      quantity: 4,
-      minimum: 12,
-      status: 'Stock bajo',
-    },
-    {
-      product: 'Crema hidratante',
-      category: 'Cosméticos',
-      quantity: 8,
-      minimum: 10,
-      status: 'Por vencer',
-    },
-  ]
+    return weekdays.map((label, index) => {
+      const target = new Date(start)
+      target.setDate(start.getDate() + index)
+      const key = getLocalDateKey(target)
 
-  /* PROVEEDORES */
+      return {
+        label,
+        value: inventoryHistory
+          .filter((item) => {
+            const date = parseDate(item.date)
+            return date && getLocalDateKey(date) === key
+          })
+          .length,
+      }
+    })
+  }, [inventoryHistory, refreshKey])
+
+  const inventoryAlerts = products
+    .filter((product) => getProductStatus(product) !== 'Disponible')
+    .sort((a, b) => {
+      const priority = (product: DashboardProduct) => {
+        const status = getProductStatus(product)
+        if (status === 'Agotado') return 0
+        if (status === 'Vencido') return 1
+        if (status === 'Stock bajo') return 2
+        return 3
+      }
+
+      return priority(a) - priority(b)
+    })
+
+  /*  16. INDICADORES DE PROVEEDORES */
+
+  const activeSuppliers = suppliers.filter(
+    (supplier) => supplier.status === 'Activo',
+  )
+
+  const supplierProductsCount = suppliers.reduce(
+    (total, supplier) =>
+      total + (Array.isArray(supplier.products) ? supplier.products.length : 0),
+    0,
+  )
 
   const supplierIndicators: IndicatorCardProps[] = [
     {
       title: 'Proveedores registrados',
-      value: '0',
-      description: 'Proveedores activos',
+      value: String(suppliers.length),
+      description: `${activeSuppliers.length} proveedores activos`,
       Icon: Truck,
       color: 'blue',
     },
     {
-      title: 'Mercancía recibida',
-      value: '0',
-      description: 'Recepciones del período',
-      Icon: ArrowDownToLine,
+      title: 'Proveedores activos',
+      value: String(activeSuppliers.length),
+      description: 'Disponibles en el directorio',
+      Icon: PackageCheck,
       color: 'green',
     },
     {
-      title: 'Pedidos pendientes',
-      value: '0',
-      description: 'Pendientes por recibir',
-      Icon: Clock,
+      title: 'Productos asociados',
+      value: String(supplierProductsCount),
+      description: 'Referencias asociadas a proveedores',
+      Icon: Package,
       color: 'teal',
     },
     {
-      title: 'Devoluciones',
-      value: '0',
-      description: 'Mercancía devuelta',
-      Icon: RotateCcw,
+      title: 'Proveedores inactivos',
+      value: String(suppliers.length - activeSuppliers.length),
+      description: 'Registros inactivos',
+      Icon: Clock,
       color: 'purple',
     },
   ]
 
   const supplierMovement: ChartItem[] = [
-    { label: 'Lun', value: 4 },
-    { label: 'Mar', value: 7 },
-    { label: 'Mié', value: 3 },
-    { label: 'Jue', value: 8 },
-    { label: 'Vie', value: 6 },
-    { label: 'Sáb', value: 9 },
-    { label: 'Dom', value: 2 },
+    { label: 'Lun', value: 0 },
+    { label: 'Mar', value: 0 },
+    { label: 'Mié', value: 0 },
+    { label: 'Jue', value: 0 },
+    { label: 'Vie', value: 0 },
+    { label: 'Sáb', value: 0 },
+    { label: 'Dom', value: 0 },
   ]
 
-  const supplierOrders = [
-    {
-      supplier: 'Distribuidora Central',
-      order: 'PED-00025',
-      date: '30/11/2026',
-      amount: formatCOP(850000),
-      status: 'Pendiente',
-    },
-    {
-      supplier: 'Comercializadora del Valle',
-      order: 'PED-00024',
-      date: '29/11/2026',
-      amount: formatCOP(620000),
-      status: 'Recibido',
-    },
-    {
-      supplier: 'Drogas y Suministros',
-      order: 'PED-00023',
-      date: '28/11/2026',
-      amount: formatCOP(430000),
-      status: 'En proceso',
-    },
-  ]
+  /*  17. INDICADORES DE CLIENTES */
 
-  /* CLIENTES */
+  const activeCustomers = customers.filter(
+    (customer) => customer.status === 'Activo',
+  )
+
+  const newCustomers = customers.filter((customer) => {
+    const date = parseDate(customer.createdAt)
+    if (!date) return false
+
+    const difference = today.getTime() - date.getTime()
+    return difference >= 0 && difference <= 30 * 86400000
+  })
+
+  const customerSales = sales.filter(
+    (sale) => Boolean(sale.customerId),
+  )
+
+  const totalCustomerPurchases = customerSales.reduce(
+    (total, sale) => total + (Number(sale.total) || 0),
+    0,
+  )
 
   const customerIndicators: IndicatorCardProps[] = [
     {
       title: 'Clientes registrados',
-      value: '0',
-      description: 'Registros en el sistema',
+      value: String(activeCustomers.length),
+      description: 'Clientes activos en el sistema',
       Icon: Users,
       color: 'blue',
     },
     {
       title: 'Clientes nuevos',
-      value: '0',
-      description: 'Registros del período',
+      value: String(newCustomers.length),
+      description: 'Registros de los últimos 30 días',
       Icon: UserPlus,
       color: 'green',
     },
     {
       title: 'Compras realizadas',
-      value: '0',
-      description: 'Transacciones de clientes',
+      value: String(customerSales.length),
+      description: 'Ventas asociadas a clientes registrados',
       Icon: ShoppingCart,
       color: 'teal',
     },
     {
       title: 'Total comprado',
-      value: formatCOP(0),
-      description: 'Valor acumulado de compras',
+      value: formatCOP(totalCustomerPurchases),
+      description: 'Valor de compras de clientes registrados',
       Icon: Wallet,
       color: 'purple',
     },
   ]
 
-  const customerPurchases: ChartItem[] = [
-    { label: 'Lun', value: 12 },
-    { label: 'Mar', value: 18 },
-    { label: 'Mié', value: 10 },
-    { label: 'Jue', value: 22 },
-    { label: 'Vie', value: 17 },
-    { label: 'Sáb', value: 28 },
-    { label: 'Dom', value: 8 },
-  ]
+  const customerPurchases: ChartItem[] = useMemo(() => {
+    const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+    const start = getStartOfWeek(today)
 
-  const frequentCustomers = [
-    {
-      name: 'María Fernanda López',
-      purchases: 12,
-      total: formatCOP(450000),
-      lastPurchase: '30/11/2026',
-    },
-    {
-      name: 'Laura Martínez',
-      purchases: 9,
-      total: formatCOP(320000),
-      lastPurchase: '29/11/2026',
-    },
-    {
-      name: 'Andrea Ramírez',
-      purchases: 7,
-      total: formatCOP(275000),
-      lastPurchase: '28/11/2026',
-    },
-  ]
+    return weekdays.map((label, index) => {
+      const target = new Date(start)
+      target.setDate(start.getDate() + index)
+      const key = getLocalDateKey(target)
 
-  /* PRODUCTOS MÁS VENDIDOS */
+      return {
+        label,
+        value: customerSales.filter((sale) => {
+          const date = parseDate(sale.date)
+          return date && getLocalDateKey(date) === key
+        }).length,
+      }
+    })
+  }, [sales, refreshKey])
 
-  const topProducts = [
-    {
-      name: 'Acetaminofén 500 mg',
-      module: 'Droguería',
-      quantity: 125,
-      revenue: 625000,
-    },
-    {
-      name: 'Vitamina C',
-      module: 'Droguería',
-      quantity: 98,
-      revenue: 490000,
-    },
-    {
-      name: 'Labial hidratante',
-      module: 'Cosméticos',
-      quantity: 85,
-      revenue: 425000,
-    },
-    {
-      name: 'Protector solar',
-      module: 'Cosméticos',
-      quantity: 72,
-      revenue: 360000,
-    },
-  ]
+  const frequentCustomers = useMemo(() => {
+    const customerTotals = new Map<
+      string,
+      {
+        purchases: number
+        total: number
+        lastPurchase: string
+      }
+    >()
 
-  /* ÚLTIMAS VENTAS */
+    customerSales.forEach((sale) => {
+      if (!sale.customerId) return
 
-  const recentSales = [
-    {
-      invoice: 'FAC-000125',
-      date: '30/11/2026',
-      time: '10:35 a. m.',
-      customer: 'María Fernanda López',
-      seller: 'María Edith',
-      module: 'Droguería',
-      total: 85000,
-    },
-    {
-      invoice: 'FAC-000124',
-      date: '30/11/2026',
-      time: '10:18 a. m.',
-      customer: 'Cliente general',
-      seller: 'Valeria',
-      module: 'Cosméticos',
-      total: 62000,
-    },
-    {
-      invoice: 'FAC-000123',
-      date: '30/11/2026',
-      time: '09:52 a. m.',
-      customer: 'Laura Martínez',
-      seller: 'María Edith',
-      module: 'Droguería',
-      total: 43500,
-    },
-  ]
+      const current = customerTotals.get(sale.customerId) || {
+        purchases: 0,
+        total: 0,
+        lastPurchase: '',
+      }
 
-  /* FUNCIONES AUXILIARES */
+      const saleDate = parseDate(sale.date)
+      const previousDate = parseDate(current.lastPurchase)
+
+      current.purchases += 1
+      current.total += Number(sale.total) || 0
+
+      if (
+        saleDate &&
+        (!previousDate || saleDate.getTime() > previousDate.getTime())
+      ) {
+        current.lastPurchase = sale.date
+      }
+
+      customerTotals.set(sale.customerId, current)
+    })
+
+    return customers
+      .filter((customer) => customer.status === 'Activo')
+      .map((customer) => {
+        const totals = customerTotals.get(customer.id)
+
+        return {
+          name: customer.name,
+          purchases: totals?.purchases || 0,
+          total: totals?.total || 0,
+          lastPurchase: totals?.lastPurchase || '',
+        }
+      })
+      .filter((customer) => customer.purchases > 0)
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 5)
+  }, [customers, sales, refreshKey])
+
+  /*  18. PRODUCTOS MÁS VENDIDOS */
+
+  const topProducts = useMemo(() => {
+    const productTotals = new Map<
+      string,
+      {
+        name: string
+        module: string
+        quantity: number
+        revenue: number
+      }
+    >()
+
+    sales.forEach((sale) => {
+      sale.items?.forEach((item) => {
+        const key = `${item.module}-${item.productId}`
+
+        const current = productTotals.get(key) || {
+          name: item.name,
+          module:
+            item.module === 'drogueria' ? 'Droguería' : 'Cosméticos',
+          quantity: 0,
+          revenue: 0,
+        }
+
+        current.quantity += Number(item.quantity) || 0
+        current.revenue += Number(item.subtotal) || 0
+
+        productTotals.set(key, current)
+      })
+    })
+
+    return Array.from(productTotals.values())
+      .sort((a, b) => b.quantity - a.quantity)
+      .slice(0, 5)
+  }, [sales, refreshKey])
+
+  /*  19. ÚLTIMAS VENTAS */
+
+  const recentSales = useMemo(
+    () =>
+      [...sales]
+        .sort((a, b) => {
+          const dateA = parseDate(a.date)?.getTime() || 0
+          const dateB = parseDate(b.date)?.getTime() || 0
+          return dateB - dateA
+        })
+        .slice(0, 5),
+    [sales, refreshKey],
+  )
+
+  /*  20. FUNCIONES AUXILIARES DE INTERFAZ */
 
   const renderIndicators = (indicators: IndicatorCardProps[]) => (
     <div className="sales-indicators">
@@ -527,7 +928,7 @@ function Dashboard() {
         ? 'out-of-stock'
         : status === 'Stock bajo'
           ? 'low-stock'
-          : status === 'Por vencer'
+          : status === 'Vencido' || status === 'Próximo a vencer'
             ? 'near-expiry'
             : status === 'Recibido'
               ? 'received'
@@ -542,13 +943,10 @@ function Dashboard() {
     )
   }
 
-  /* =====================================================
-     VISTA PRINCIPAL
-  ===================================================== */
+  /*  21. VISTA PRINCIPAL */
 
   return (
     <main className="dashboard-page">
-
       <section className="dashboard-heading">
         <div>
           <h1>
@@ -567,7 +965,7 @@ function Dashboard() {
               : currentView === 'inventario'
                 ? 'Consulta el estado y comportamiento de las existencias'
                 : currentView === 'proveedores'
-                  ? 'Resumen de compras, pedidos y mercancía de proveedores'
+                  ? 'Resumen del directorio de proveedores'
                   : 'Consulta el registro y la actividad de tus clientes'}
           </p>
         </div>
@@ -607,9 +1005,7 @@ function Dashboard() {
         />
       </nav>
 
-      {/* =================================================
-         INICIO
-      ================================================= */}
+      {/*  22. INICIO */}
 
       {currentView === 'inicio' && (
         <>
@@ -617,7 +1013,7 @@ function Dashboard() {
             <div className="dashboard-section-heading">
               <div>
                 <h2>Resumen de ventas</h2>
-                <p>Indicadores principales del negocio</p>
+                <p>Indicadores calculados a partir de las ventas registradas</p>
               </div>
             </div>
 
@@ -625,9 +1021,6 @@ function Dashboard() {
           </section>
 
           <section className="dashboard-home-grid">
-
-            {/* INGRESOS DEL NEGOCIO */}
-
             <article className="dashboard-panel income-panel dashboard-home-main">
               <div className="income-heading">
                 <div>
@@ -665,7 +1058,7 @@ function Dashboard() {
               <div className="chart-summary">
                 <span>Ingresos del período</span>
                 <strong>{formatCOP(totalIncome)}</strong>
-                <small>Valores ilustrativos de demostración</small>
+                <small>Calculado con las ventas registradas</small>
               </div>
 
               <BarChart
@@ -674,8 +1067,6 @@ function Dashboard() {
                 formatValue={formatCOP}
               />
             </article>
-
-            {/* PRODUCTOS MÁS VENDIDOS */}
 
             <article className="compact-section dashboard-home-products">
               <div className="dashboard-section-heading">
@@ -697,29 +1088,33 @@ function Dashboard() {
 
                   <tbody>
                     {topProducts.map((product) => (
-                      <tr key={product.name}>
+                      <tr key={`${product.module}-${product.name}`}>
                         <td>
                           <div className="table-date">
-                            <span className="table-main-text">
-                              {product.name}
-                            </span>
+                            <span className="table-main-text">{product.name}</span>
                             {renderModuleBadge(product.module)}
                           </div>
                         </td>
-
                         <td>{product.quantity}</td>
-
                         <td className="table-main-text">
                           {formatCOP(product.revenue)}
                         </td>
                       </tr>
                     ))}
+
+                    {topProducts.length === 0 && (
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="dashboard-empty">
+                            Aún no hay productos vendidos.
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
             </article>
-
-            {/* ÚLTIMAS VENTAS */}
 
             <article className="compact-section dashboard-home-sales">
               <div className="dashboard-section-heading">
@@ -734,53 +1129,65 @@ function Dashboard() {
                   <thead>
                     <tr>
                       <th>Factura / Cliente</th>
-                      <th>Vendedor</th>
+                      <th>Fecha</th>
                       <th>Total</th>
                     </tr>
                   </thead>
 
                   <tbody>
                     {recentSales.map((sale) => (
-                      <tr key={sale.invoice}>
+                      <tr key={sale.id}>
                         <td>
                           <div className="table-date">
                             <span className="table-main-text">
-                              {sale.invoice}
+                              {sale.receiptNumber || sale.id}
                             </span>
-                            <small>{sale.customer}</small>
-                            <small>{sale.date} · {sale.time}</small>
+                            <small>{sale.customerName || 'Consumidor final'}</small>
                           </div>
                         </td>
 
-                        <td>{sale.seller}</td>
+                        <td>
+                          <div className="table-date">
+                            <span>{formatDate(sale.date)}</span>
+                            <small>{formatTime(sale.date)}</small>
+                          </div>
+                        </td>
 
                         <td className="table-main-text">
                           {formatCOP(sale.total)}
                         </td>
                       </tr>
                     ))}
+
+                    {recentSales.length === 0 && (
+                      <tr>
+                        <td colSpan={3}>
+                          <div className="dashboard-empty">
+                            Aún no hay ventas registradas.
+                          </div>
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 </table>
               </div>
             </article>
-
           </section>
 
           <section className="dashboard-footer-note">
             <div>
               <strong>Información del negocio</strong>
               <p>
-                Utiliza los paneles superiores para consultar con mayor
-                detalle el inventario, los proveedores y los clientes.
+                Los indicadores se actualizan con los registros guardados
+                en VALERY POS. Utiliza los paneles superiores para consultar
+                el inventario, los proveedores y los clientes.
               </p>
             </div>
           </section>
         </>
       )}
 
-      {/* =================================================
-         INVENTARIO
-      ================================================= */}
+      {/*  23. INVENTARIO */}
 
       {currentView === 'inventario' && (
         <>
@@ -799,8 +1206,8 @@ function Dashboard() {
             <article className="dashboard-panel">
               <div className="dashboard-section-heading">
                 <div>
-                  <h2>Movimiento de inventario</h2>
-                  <p>Movimientos registrados durante la semana</p>
+                  <h2>Ajustes de inventario</h2>
+                  <p>Correcciones registradas durante la semana</p>
                 </div>
               </div>
 
@@ -821,7 +1228,7 @@ function Dashboard() {
                     <PackageCheck size={19} />
                   </span>
                   <span>Disponibles</span>
-                  <strong>0</strong>
+                  <strong>{availableCount}</strong>
                 </div>
 
                 <div>
@@ -829,7 +1236,7 @@ function Dashboard() {
                     <AlertTriangle size={19} />
                   </span>
                   <span>Stock bajo</span>
-                  <strong>0</strong>
+                  <strong>{lowStockProducts.length}</strong>
                 </div>
 
                 <div>
@@ -837,15 +1244,15 @@ function Dashboard() {
                     <PackageX size={19} />
                   </span>
                   <span>Agotados</span>
-                  <strong>0</strong>
+                  <strong>{outOfStockProducts.length}</strong>
                 </div>
 
                 <div>
                   <span className="summary-list-icon expiry">
                     <Clock size={19} />
                   </span>
-                  <span>Próximos a vencer</span>
-                  <strong>0</strong>
+                  <span>Próximos a vencer o vencidos</span>
+                  <strong>{expiringProducts.length}</strong>
                 </div>
               </div>
             </article>
@@ -864,7 +1271,7 @@ function Dashboard() {
                 <thead>
                   <tr>
                     <th>Producto</th>
-                    <th>Categoría</th>
+                    <th>Módulo</th>
                     <th>Existencias</th>
                     <th>Stock mínimo</th>
                     <th>Estado</th>
@@ -872,15 +1279,25 @@ function Dashboard() {
                 </thead>
 
                 <tbody>
-                  {inventoryAlerts.map((alert) => (
-                    <tr key={alert.product}>
-                      <td className="table-main-text">{alert.product}</td>
-                      <td>{renderModuleBadge(alert.category)}</td>
-                      <td>{alert.quantity}</td>
-                      <td>{alert.minimum}</td>
-                      <td>{renderStatus(alert.status)}</td>
+                  {inventoryAlerts.map((product) => (
+                    <tr key={`${product.module}-${product.id}`}>
+                      <td className="table-main-text">{product.name}</td>
+                      <td>{renderModuleBadge(product.module)}</td>
+                      <td>{product.stock}</td>
+                      <td>{product.minimumStock}</td>
+                      <td>{renderStatus(getProductStatus(product))}</td>
                     </tr>
                   ))}
+
+                  {inventoryAlerts.length === 0 && (
+                    <tr>
+                      <td colSpan={5}>
+                        <div className="dashboard-empty">
+                          No hay productos con alertas de existencias.
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -890,17 +1307,16 @@ function Dashboard() {
             <div>
               <strong>Operaciones de inventario</strong>
               <p>
-                Para registrar entradas, entregas, ajustes o movimientos
-                de productos, utiliza la opción Inventario del menú lateral.
+                Los datos se consultan directamente de los catálogos de
+                Droguería y Cosméticos. Para modificar existencias, utiliza
+                la opción Inventario del menú lateral.
               </p>
             </div>
           </section>
         </>
       )}
 
-      {/* =================================================
-         PROVEEDORES
-      ================================================= */}
+      {/*  24. PROVEEDORES */}
 
       {currentView === 'proveedores' && (
         <>
@@ -908,7 +1324,7 @@ function Dashboard() {
             <div className="dashboard-section-heading">
               <div>
                 <h2>Resumen de proveedores</h2>
-                <p>Indicadores de compras y recepción de mercancía</p>
+                <p>Información del directorio de proveedores registrados</p>
               </div>
             </div>
 
@@ -919,8 +1335,11 @@ function Dashboard() {
             <article className="dashboard-panel">
               <div className="dashboard-section-heading">
                 <div>
-                  <h2>Mercancía recibida</h2>
-                  <p>Recepciones registradas durante la semana</p>
+                  <h2>Recepciones de mercancía</h2>
+                  <p>
+                    Este gráfico se habilitará cuando se conecte el historial
+                    de recepción.
+                  </p>
                 </div>
               </div>
 
@@ -930,42 +1349,42 @@ function Dashboard() {
             <article className="dashboard-panel supplier-summary-panel">
               <div className="dashboard-section-heading">
                 <div>
-                  <h2>Actividad de compras</h2>
-                  <p>Resumen del período</p>
+                  <h2>Directorio de proveedores</h2>
+                  <p>Estado de los registros</p>
                 </div>
               </div>
 
               <div className="summary-list">
                 <div>
                   <span className="summary-list-icon available">
-                    <ArrowDownToLine size={19} />
+                    <Truck size={19} />
                   </span>
-                  <span>Mercancía recibida</span>
-                  <strong>0</strong>
+                  <span>Proveedores activos</span>
+                  <strong>{activeSuppliers.length}</strong>
                 </div>
 
                 <div>
                   <span className="summary-list-icon warning">
-                    <Clock size={19} />
+                    <Package size={19} />
                   </span>
-                  <span>Pedidos pendientes</span>
-                  <strong>0</strong>
+                  <span>Productos asociados</span>
+                  <strong>{supplierProductsCount}</strong>
                 </div>
 
                 <div>
                   <span className="summary-list-icon expiry">
-                    <ArrowUpFromLine size={19} />
+                    <ArrowDownToLine size={19} />
                   </span>
-                  <span>Mercancía devuelta</span>
-                  <strong>0</strong>
+                  <span>Recepciones registradas</span>
+                  <strong>—</strong>
                 </div>
 
                 <div>
                   <span className="summary-list-icon unavailable">
-                    <Receipt size={19} />
+                    <RotateCcw size={19} />
                   </span>
-                  <span>Compras registradas</span>
-                  <strong>0</strong>
+                  <span>Devoluciones registradas</span>
+                  <strong>—</strong>
                 </div>
               </div>
             </article>
@@ -974,8 +1393,8 @@ function Dashboard() {
           <section className="dashboard-content-section">
             <div className="dashboard-section-heading">
               <div>
-                <h2>Pedidos recientes</h2>
-                <p>Seguimiento de pedidos a proveedores</p>
+                <h2>Proveedores registrados</h2>
+                <p>Información guardada en el directorio de proveedores</p>
               </div>
             </div>
 
@@ -984,23 +1403,44 @@ function Dashboard() {
                 <thead>
                   <tr>
                     <th>Proveedor</th>
-                    <th>Número de pedido</th>
-                    <th>Fecha</th>
-                    <th>Valor</th>
+                    <th>Identificación</th>
+                    <th>Contacto</th>
+                    <th>Productos asociados</th>
                     <th>Estado</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {supplierOrders.map((order) => (
-                    <tr key={order.order}>
-                      <td className="table-main-text">{order.supplier}</td>
-                      <td>{order.order}</td>
-                      <td>{order.date}</td>
-                      <td className="table-main-text">{order.amount}</td>
-                      <td>{renderStatus(order.status)}</td>
+                  {suppliers.map((supplier) => (
+                    <tr key={supplier.id}>
+                      <td className="table-main-text">{supplier.name}</td>
+                      <td>{supplier.identification || '—'}</td>
+                      <td>
+                        <div className="table-date">
+                          <span>{supplier.contact || 'Sin contacto'}</span>
+                          <small>{supplier.phone || 'Sin teléfono'}</small>
+                        </div>
+                      </td>
+                      <td>
+                        {Array.isArray(supplier.products)
+                          ? supplier.products.length
+                          : 0}
+                      </td>
+                      <td>
+                        {renderStatus(supplier.status === 'Activo' ? 'Recibido' : 'Pendiente')}
+                      </td>
                     </tr>
                   ))}
+
+                  {suppliers.length === 0 && (
+                    <tr>
+                      <td colSpan={5}>
+                        <div className="dashboard-empty">
+                          Aún no hay proveedores registrados.
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -1010,18 +1450,16 @@ function Dashboard() {
             <div>
               <strong>Operaciones de proveedores</strong>
               <p>
-                Para registrar proveedores, crear pedidos, recibir mercancía
-                o gestionar devoluciones, utiliza la opción Proveedores del
-                menú lateral.
+                El directorio se consulta desde el módulo Proveedores.
+                Los pedidos, recepciones y devoluciones se mostrarán aquí
+                cuando se conecten sus respectivos registros.
               </p>
             </div>
           </section>
         </>
       )}
 
-      {/* =================================================
-         CLIENTES
-      ================================================= */}
+      {/*  25. CLIENTES */}
 
       {currentView === 'clientes' && (
         <>
@@ -1041,7 +1479,7 @@ function Dashboard() {
               <div className="dashboard-section-heading">
                 <div>
                   <h2>Actividad de compra</h2>
-                  <p>Compras realizadas durante la semana</p>
+                  <p>Compras realizadas por clientes registrados durante la semana</p>
                 </div>
               </div>
 
@@ -1062,7 +1500,7 @@ function Dashboard() {
                     <UserPlus size={19} />
                   </span>
                   <span>Clientes nuevos</span>
-                  <strong>0</strong>
+                  <strong>{newCustomers.length}</strong>
                 </div>
 
                 <div>
@@ -1070,7 +1508,7 @@ function Dashboard() {
                     <ShoppingCart size={19} />
                   </span>
                   <span>Compras realizadas</span>
-                  <strong>0</strong>
+                  <strong>{customerSales.length}</strong>
                 </div>
 
                 <div>
@@ -1078,15 +1516,17 @@ function Dashboard() {
                     <Wallet size={19} />
                   </span>
                   <span>Valor de compras</span>
-                  <strong>{formatCOP(0)}</strong>
+                  <strong>{formatCOP(totalCustomerPurchases)}</strong>
                 </div>
 
                 <div>
                   <span className="summary-list-icon unavailable">
                     <FileText size={19} />
                   </span>
-                  <span>Facturas generadas</span>
-                  <strong>0</strong>
+                  <span>Facturas registradas</span>
+                  <strong>
+                    {customerSales.filter((sale) => Boolean(sale.receiptNumber)).length}
+                  </strong>
                 </div>
               </div>
             </article>
@@ -1096,7 +1536,7 @@ function Dashboard() {
             <div className="dashboard-section-heading">
               <div>
                 <h2>Clientes frecuentes</h2>
-                <p>Clientes con mayor actividad de compra</p>
+                <p>Clientes con mayor valor de compras registradas</p>
               </div>
             </div>
 
@@ -1116,10 +1556,26 @@ function Dashboard() {
                     <tr key={customer.name}>
                       <td className="table-main-text">{customer.name}</td>
                       <td>{customer.purchases}</td>
-                      <td className="table-main-text">{customer.total}</td>
-                      <td>{customer.lastPurchase}</td>
+                      <td className="table-main-text">
+                        {formatCOP(customer.total)}
+                      </td>
+                      <td>
+                        {customer.lastPurchase
+                          ? formatDate(customer.lastPurchase)
+                          : 'Sin compras'}
+                      </td>
                     </tr>
                   ))}
+
+                  {frequentCustomers.length === 0 && (
+                    <tr>
+                      <td colSpan={4}>
+                        <div className="dashboard-empty">
+                          Todavía no hay compras asociadas a clientes registrados.
+                        </div>
+                      </td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -1129,14 +1585,14 @@ function Dashboard() {
             <div>
               <strong>Administración de clientes</strong>
               <p>
-                Para registrar clientes, actualizar sus datos y gestionar
-                su información, utiliza la opción Usuarios del menú lateral.
+                Las compras se relacionan mediante el identificador del
+                cliente registrado. Las ventas a consumidor final no se
+                suman a las compras de clientes registrados.
               </p>
             </div>
           </section>
         </>
       )}
-
     </main>
   )
 }

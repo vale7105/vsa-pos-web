@@ -1977,3 +1977,112 @@
   outline: 3px solid rgba(131, 184, 245, 0.55);
   outline-offset: 2px;
 }
+
+/*  1. BARRA DE EXPORTACIÓN */
+.cosmetics-export-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 20px;
+}
+
+.cosmetics-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cosmetics-export-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid var(--border-color, #e3e5ed);
+  border-radius: 11px;
+  background: var(--bg-card, #fff);
+  color: var(--text-primary, #303342);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.cosmetics-export-button:hover {
+  border-color: #7956c9;
+  background: rgba(121, 86, 201, .08);
+  transform: translateY(-1px);
+}
+
+.cosmetics-export-button:focus-visible {
+  outline: 3px solid rgba(121, 86, 201, .25);
+  outline-offset: 2px;
+}
+
+.cosmetics-template-button {
+  border-color: rgba(53, 169, 135, .35);
+}
+
+.cosmetics-template-button:hover {
+  border-color: #35a987;
+  background: rgba(53, 169, 135, .09);
+}
+
+/*  2. MENSAJES DE ARCHIVOS */
+.cosmetics-file-message {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--border-color, #e3e5ed);
+  border-radius: 10px;
+  background: var(--bg-card, #fff);
+  color: var(--text-primary, #303342);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cosmetics-file-message.success {
+  border-color: rgba(53, 169, 135, .35);
+  background: rgba(53, 169, 135, .08);
+}
+
+.cosmetics-file-message.error {
+  border-color: rgba(220, 91, 104, .35);
+  background: rgba(220, 91, 104, .08);
+}
+
+.cosmetics-file-message button {
+  display: grid;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary, #707486);
+  cursor: pointer;
+}
+
+.cosmetics-file-message button:hover {
+  background: rgba(120, 120, 140, .12);
+}
+
+@media (max-width: 640px) {
+  .cosmetics-export-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cosmetics-export-button {
+    width: 100%;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}

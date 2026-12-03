@@ -975,7 +975,7 @@
   white-space: nowrap;
 }
 
-/* 13. MÓDULOS*/ */
+/* 13. MÓDULOS*/ 
 
 .inventory-module-badge {
   display: inline-flex;
@@ -1882,6 +1882,188 @@
   .inventory-page *,
   .inventory-page *::before,
   .inventory-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*  26. BARRA DE EXPORTACIÓN E IMPORTACIÓN */
+
+.inventory-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.inventory-export-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 16px 18px;
+  border: 1px solid var(--inv-border);
+  border-radius: var(--inv-radius);
+  background: var(--inv-card);
+  box-shadow: var(--inv-shadow);
+}
+
+.inventory-export-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.inventory-export-actions .inventory-secondary-button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-color: var(--inv-border-strong);
+  background: var(--inv-card-secondary);
+  color: var(--inv-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.inventory-export-actions .inventory-secondary-button svg {
+  color: var(--inv-primary);
+}
+
+.inventory-export-actions .inventory-secondary-button:hover {
+  border-color: var(--inv-primary);
+  background: var(--inv-primary-soft);
+  color: var(--inv-primary);
+  transform: translateY(-1px);
+}
+
+.inventory-export-actions .inventory-secondary-button:active {
+  transform: translateY(0);
+}
+
+/*  27. MENSAJES DE EXPORTACIÓN E IMPORTACIÓN */
+
+.inventory-file-message {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.6;
+  animation: inventory-message-in 180ms ease;
+}
+
+.inventory-file-message.success {
+  border-color: var(--inv-green-border);
+  background: var(--inv-green-soft);
+  color: var(--inv-green-text);
+}
+
+.inventory-file-message.error {
+  border-color: var(--inv-red-border);
+  background: var(--inv-red-soft);
+  color: var(--inv-red-text);
+}
+
+.inventory-file-message button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 27px;
+  margin: -3px -5px 0 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  transition: background var(--inv-transition);
+}
+
+.inventory-file-message button:hover {
+  background: rgba(120, 120, 120, 0.12);
+}
+
+@keyframes inventory-message-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/*  28. AJUSTES DE MODO OSCURO PARA EXPORTACIÓN */
+
+[data-theme="dark"] .inventory-export-toolbar {
+  border-color: var(--inv-border);
+  background: var(--inv-card);
+}
+
+[data-theme="dark"] .inventory-export-actions .inventory-secondary-button {
+  border-color: var(--inv-border-strong);
+  background: var(--inv-card-secondary);
+  color: var(--inv-text);
+}
+
+[data-theme="dark"] .inventory-export-actions .inventory-secondary-button:hover {
+  border-color: var(--inv-primary);
+  background: var(--inv-primary-soft);
+  color: var(--inv-primary);
+}
+
+/*  29. RESPONSIVE — EXPORTACIÓN */
+
+@media (max-width: 850px) {
+  .inventory-export-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inventory-export-actions .inventory-secondary-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 650px) {
+  .inventory-export-toolbar {
+    padding: 13px;
+    margin-bottom: 18px;
+  }
+
+  .inventory-export-actions {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .inventory-export-actions .inventory-secondary-button {
+    justify-content: flex-start;
+    min-height: 43px;
+    padding: 0 13px;
+  }
+
+  .inventory-file-message {
+    font-size: 11px;
+  }
+
+  .inventory-heading-actions {
+    width: 100%;
+  }
+}
+
+/*  30. REDUCIR MOVIMIENTO — ELEMENTOS NUEVOS */
+
+@media (prefers-reduced-motion: reduce) {
+  .inventory-export-toolbar *,
+  .inventory-file-message {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

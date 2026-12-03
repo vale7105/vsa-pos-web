@@ -1,12 +1,16 @@
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react'
+import ExcelJS from 'exceljs'
+import { jsPDF } from 'jspdf'
+import autoTable from 'jspdf-autotable'
 import {
   Search, Plus, Pill, Package, AlertTriangle, PackageX, Barcode,
   Filter, Pencil, Trash2, X, Save, CalendarClock, Boxes,
   ChevronDown, ScanBarcode, Warehouse, RefreshCw, ImagePlus,
-  Camera, LoaderCircle, CheckCircle2,
+  Camera, LoaderCircle, CheckCircle2, FileSpreadsheet, FileDown, Upload,
 } from 'lucide-react'
+import { useSharedProducts } from '../../services/sharedProducts'
 import './Drogueria.css'
 
 type Product = {
@@ -151,6 +155,25 @@ function formatCOP(value: number) {
   }).format(value)
 }
 
+function normalizeExcelHeader(value: unknown) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+}
+
+function downloadFile(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
 function formatDate(date: string) {
   if (!date) return 'Sin fecha'
   return new Date(`${date}T12:00:00`).toLocaleDateString('es-CO')
@@ -192,7 +215,10 @@ function getStockInfo(product: Product) {
 }
 
 function Drogueria() {
-  const [products, setProducts] = useState<Product[]>(initialProducts)
+  const [products, setProducts] = useSharedProducts<Product>(
+    'drogueria',
+    initialProducts,
+  )
   const [search, setSearch] = useState('')
   const [barcodeSearch, setBarcodeSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('Todas')
@@ -210,6 +236,9 @@ function Drogueria() {
 
   const [lookupStatus, setLookupStatus] = useState<LookupStatus>('idle')
   const [lookupMessage, setLookupMessage] = useState('')
+  const importRef = useRef<HTMLInputElement>(null)
+  const [fileMessage, setFileMessage] = useState('')
+  const [fileMessageType, setFileMessageType] = useState<'success' | 'error' | ''>('')
 
   const categories = useMemo(
     () => ['Todas', ...categoryOptions],
@@ -639,6 +668,272 @@ function Drogueria() {
     }
   }
 
+  /*  1. EXPORTAR CATÁLOGO A EXCEL */
+  async function exportExcel() {
+    try {
+      const workbook = new ExcelJS.Workbook()
+      workbook.creator = 'VALERY POS'
+      workbook.created = new Date()
+      const sheet = workbook.addWorksheet('Droguería')
+      sheet.columns = [
+        { header: 'Código de barras', key: 'barcode', width: 22 },
+        { header: 'Producto', key: 'name', width: 30 },
+        { header: 'Laboratorio', key: 'laboratory', width: 24 },
+        { header: 'Categoría', key: 'category', width: 28 },
+        { header: 'Presentación', key: 'presentation', width: 20 },
+        { header: 'Concentración', key: 'concentration', width: 18 },
+        { header: 'Lote', key: 'batch', width: 20 },
+        { header: 'Precio de compra', key: 'purchasePrice', width: 18 },
+        { header: 'Precio de venta', key: 'salePrice', width: 18 },
+        { header: 'Existencias', key: 'stock', width: 14 },
+        { header: 'Stock mínimo', key: 'minimumStock', width: 14 },
+        { header: 'Vencimiento', key: 'expiration', width: 16 },
+        { header: 'Estado de stock', key: 'stockStatus', width: 18 },
+        { header: 'Estado de vencimiento', key: 'expirationStatus', width: 22 },
+      ]
+
+      filteredProducts.forEach((product) => {
+        sheet.addRow({
+          ...product,
+          stockStatus: getStockInfo(product).label,
+          expirationStatus: getExpirationInfo(product.expiration).label,
+        })
+      })
+
+      const header = sheet.getRow(1)
+      header.height = 28
+      header.eachCell((cell) => {
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 }
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3978D5' } }
+        cell.alignment = { vertical: 'middle', horizontal: 'center' }
+      })
+      sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(sheet.rowCount, 1), column: 14 } }
+      sheet.views = [{ state: 'frozen', ySplit: 1 }]
+      sheet.getColumn('purchasePrice').numFmt = '"$"#,##0'
+      sheet.getColumn('salePrice').numFmt = '"$"#,##0'
+
+      const buffer = await workbook.xlsx.writeBuffer()
+      downloadFile(
+        new Blob([buffer as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+        `VALERY_POS_Drogueria_${new Date().toISOString().slice(0, 10)}.xlsx`,
+      )
+      setFileMessage('El catálogo de Droguería se exportó a Excel correctamente.')
+      setFileMessageType('success')
+    } catch (exportError) {
+      console.error('Error al exportar Droguería a Excel:', exportError)
+      setFileMessage('No fue posible generar el archivo Excel.')
+      setFileMessageType('error')
+    }
+  }
+
+  /*  2. EXPORTAR CATÁLOGO A PDF */
+  function exportPdf() {
+    try {
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
+      doc.setFontSize(17)
+      doc.text('VALERY POS', 14, 15)
+      doc.setFontSize(12)
+      doc.text('Catálogo de productos - Droguería', 14, 22)
+      doc.setFontSize(9)
+      doc.text(`Generado: ${new Date().toLocaleString('es-CO')} · Productos: ${filteredProducts.length}`, 14, 28)
+
+      autoTable(doc, {
+        startY: 34,
+        head: [[ 'Código', 'Producto', 'Laboratorio', 'Categoría', 'Presentación', 'Concentración', 'Lote', 'Compra', 'Venta', 'Stock', 'Mínimo', 'Vencimiento', 'Estado' ]],
+        body: filteredProducts.map((product) => [
+          product.barcode,
+          product.name,
+          product.laboratory,
+          product.category,
+          product.presentation || '—',
+          product.concentration || '—',
+          product.batch || '—',
+          formatCOP(product.purchasePrice),
+          formatCOP(product.salePrice),
+          String(product.stock),
+          String(product.minimumStock),
+          formatDate(product.expiration),
+          getStockInfo(product).label,
+        ]),
+        styles: { fontSize: 7, cellPadding: 2 },
+        headStyles: { fillColor: [57, 120, 213] },
+        alternateRowStyles: { fillColor: [245, 248, 252] },
+        margin: { left: 10, right: 10 },
+      })
+
+      const pageCount = doc.getNumberOfPages()
+      for (let page = 1; page <= pageCount; page += 1) {
+        doc.setPage(page)
+        doc.setFontSize(8)
+        doc.text(`Página ${page} de ${pageCount}`, doc.internal.pageSize.getWidth() - 30, doc.internal.pageSize.getHeight() - 7)
+      }
+
+      doc.save(`VALERY_POS_Drogueria_${new Date().toISOString().slice(0, 10)}.pdf`)
+      setFileMessage('El reporte PDF de Droguería se generó correctamente.')
+      setFileMessageType('success')
+    } catch (exportError) {
+      console.error('Error al exportar Droguería a PDF:', exportError)
+      setFileMessage('No fue posible generar el reporte PDF.')
+      setFileMessageType('error')
+    }
+  }
+
+  /*  3. DESCARGAR PLANTILLA DE IMPORTACIÓN */
+  async function downloadImportTemplate() {
+    const workbook = new ExcelJS.Workbook()
+    const sheet = workbook.addWorksheet('Productos Droguería')
+    sheet.columns = [
+      { header: 'Código de barras', key: 'barcode', width: 22 },
+      { header: 'Producto', key: 'name', width: 30 },
+      { header: 'Laboratorio', key: 'laboratory', width: 24 },
+      { header: 'Categoría', key: 'category', width: 28 },
+      { header: 'Presentación', key: 'presentation', width: 20 },
+      { header: 'Concentración', key: 'concentration', width: 18 },
+      { header: 'Lote', key: 'batch', width: 20 },
+      { header: 'Precio de compra', key: 'purchasePrice', width: 18 },
+      { header: 'Precio de venta', key: 'salePrice', width: 18 },
+      { header: 'Existencias', key: 'stock', width: 14 },
+      { header: 'Stock mínimo', key: 'minimumStock', width: 14 },
+      { header: 'Vencimiento', key: 'expiration', width: 16 },
+    ]
+    sheet.addRow({
+      barcode: '7700000000000', name: 'Ejemplo - eliminar esta fila', laboratory: 'Genfar',
+      category: 'Medicamentos', presentation: 'Tabletas', concentration: '500 mg',
+      batch: 'LOTE-EJEMPLO', purchasePrice: 1500, salePrice: 2500, stock: 20,
+      minimumStock: 5, expiration: '2027-12-31',
+    })
+    sheet.getRow(1).eachCell((cell) => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3978D5' } }
+    })
+    sheet.getRow(2).eachCell((cell) => { cell.font = { color: { argb: 'FF777777' }, italic: true } })
+    const buffer = await workbook.xlsx.writeBuffer()
+    downloadFile(
+      new Blob([buffer as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+      'Plantilla_productos_Drogueria_VALERY_POS.xlsx',
+    )
+  }
+
+  /*  4. IMPORTAR PRODUCTOS DESDE EXCEL */
+  async function handleImportExcel(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    try {
+      const workbook = new ExcelJS.Workbook()
+      await workbook.xlsx.load(await file.arrayBuffer())
+      const sheet = workbook.worksheets[0]
+      if (!sheet || sheet.rowCount < 2) throw new Error('El archivo no contiene productos para importar.')
+
+      const headers = new Map<string, number>()
+      sheet.getRow(1).eachCell((cell, column) => headers.set(normalizeExcelHeader(cell.value), column))
+      const column = (...names: string[]) => {
+        for (const name of names) {
+          const index = headers.get(normalizeExcelHeader(name))
+          if (index) return index
+        }
+        return undefined
+      }
+
+      const columns = {
+        barcode: column('Código de barras', 'barcode'),
+        name: column('Producto', 'Nombre', 'name'),
+        laboratory: column('Laboratorio', 'Marca', 'laboratory'),
+        category: column('Categoría', 'category'),
+        presentation: column('Presentación', 'presentation'),
+        concentration: column('Concentración', 'concentration'),
+        batch: column('Lote', 'batch'),
+        purchasePrice: column('Precio de compra', 'purchasePrice'),
+        salePrice: column('Precio de venta', 'salePrice'),
+        stock: column('Existencias', 'Stock', 'stock'),
+        minimumStock: column('Stock mínimo', 'minimumStock'),
+        expiration: column('Vencimiento', 'Fecha de vencimiento', 'expiration'),
+      }
+
+      const required = ['barcode', 'name', 'laboratory', 'category', 'purchasePrice', 'salePrice', 'stock'] as const
+      const missing = required.filter((key) => !columns[key])
+      if (missing.length) {
+        throw new Error('Faltan columnas obligatorias: Código de barras, Producto, Laboratorio, Categoría, Precio de compra, Precio de venta y Existencias.')
+      }
+
+      const imported: Product[] = []
+      const errors: string[] = []
+      const seen = new Set<string>()
+      const readText = (row: { getCell: (column: number) => { text: string } }, index?: number) => index ? String(row.getCell(index).text ?? '').trim() : ''
+      const readNumber = (row: { getCell: (column: number) => { value: unknown } }, index?: number) => index ? Number(row.getCell(index).value ?? 0) : 0
+
+      for (let rowNumber = 2; rowNumber <= sheet.rowCount; rowNumber += 1) {
+        const row = sheet.getRow(rowNumber)
+        const barcode = readText(row, columns.barcode)
+        const name = readText(row, columns.name)
+        if (!barcode && !name) continue
+        const laboratory = readText(row, columns.laboratory)
+        const category = readText(row, columns.category)
+        const purchasePrice = readNumber(row, columns.purchasePrice)
+        const salePrice = readNumber(row, columns.salePrice)
+        const stock = readNumber(row, columns.stock)
+        const minimumStock = columns.minimumStock ? readNumber(row, columns.minimumStock) : 5
+        const duplicate = products.some((product) => product.barcode.trim() === barcode) || seen.has(barcode)
+
+        if (!barcode || !name || !laboratory || !category) {
+          errors.push(`Fila ${rowNumber}: faltan código, producto, laboratorio o categoría.`)
+          continue
+        }
+        if (duplicate) {
+          errors.push(`Fila ${rowNumber}: el código ${barcode} ya existe; se omitió para evitar duplicados.`)
+          continue
+        }
+        if (![purchasePrice, salePrice, stock, minimumStock].every(Number.isFinite) || purchasePrice <= 0 || salePrice <= 0 || stock < 0 || minimumStock < 0 || !Number.isInteger(stock) || !Number.isInteger(minimumStock)) {
+          errors.push(`Fila ${rowNumber}: revisa precios y existencias; deben ser valores válidos y las cantidades enteros no negativos.`)
+          continue
+        }
+        if (salePrice < purchasePrice) {
+          errors.push(`Fila ${rowNumber}: el precio de venta no puede ser menor al precio de compra.`)
+          continue
+        }
+
+        let expiration = readText(row, columns.expiration)
+        if (columns.expiration) {
+          const rawDate = row.getCell(columns.expiration).value
+          if (rawDate instanceof Date) expiration = rawDate.toISOString().slice(0, 10)
+          else if (/^\d{2}\/\d{2}\/\d{4}$/.test(expiration)) {
+            const [day, month, year] = expiration.split('/')
+            expiration = `${year}-${month}-${day}`
+          }
+        }
+
+        seen.add(barcode)
+        imported.push({
+          id: Date.now() + rowNumber,
+          barcode,
+          name,
+          laboratory,
+          category,
+          presentation: readText(row, columns.presentation),
+          concentration: readText(row, columns.concentration),
+          batch: readText(row, columns.batch),
+          purchasePrice,
+          salePrice,
+          stock,
+          minimumStock,
+          expiration,
+          image: '',
+        })
+      }
+
+      if (imported.length) setProducts((current) => [...current, ...imported])
+      const summary = `Se importaron ${imported.length} producto(s).`
+      const errorSummary = errors.length ? ` Se omitieron ${errors.length} fila(s): ${errors.slice(0, 3).join(' ')}` : ''
+      setFileMessage(`${summary}${errorSummary}`)
+      setFileMessageType(errors.length ? 'error' : 'success')
+    } catch (importError) {
+      console.error('Error al importar productos de Droguería:', importError)
+      setFileMessage(importError instanceof Error ? importError.message : 'No fue posible leer el archivo Excel.')
+      setFileMessageType('error')
+    }
+  }
+
   return (
     <main className="pharmacy-page">
       <header className="pharmacy-header">
@@ -841,6 +1136,32 @@ function Drogueria() {
             </select>
             <ChevronDown size={16} className="pharmacy-select-arrow" />
           </label>
+        </div>
+
+        <div className="pharmacy-export-toolbar">
+          <div className="pharmacy-export-actions">
+            <button type="button" className="pharmacy-export-button" onClick={() => void exportExcel()}>
+              <FileSpreadsheet size={17} /> Exportar Excel
+            </button>
+            <button type="button" className="pharmacy-export-button" onClick={exportPdf}>
+              <FileDown size={17} /> Exportar PDF
+            </button>
+            <button type="button" className="pharmacy-export-button" onClick={() => importRef.current?.click()}>
+              <Upload size={17} /> Importar Excel
+            </button>
+            <button type="button" className="pharmacy-export-button pharmacy-template-button" onClick={() => void downloadImportTemplate()}>
+              <FileSpreadsheet size={17} /> Descargar plantilla
+            </button>
+            <input ref={importRef} type="file" accept=".xlsx" hidden onChange={handleImportExcel} />
+          </div>
+          {fileMessage && (
+            <div className={`pharmacy-file-message ${fileMessageType}`} role="status">
+              <span>{fileMessage}</span>
+              <button type="button" aria-label="Cerrar mensaje" onClick={() => { setFileMessage(''); setFileMessageType('') }}>
+                <X size={15} />
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="pharmacy-table-container">

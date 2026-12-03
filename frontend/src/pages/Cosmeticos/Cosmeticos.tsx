@@ -1,6 +1,9 @@
 
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react'
+import ExcelJS from 'exceljs'
+import { jsPDF } from 'jspdf'
+import autoTable from 'jspdf-autotable'
 import {
   Search,
   Plus,
@@ -17,6 +20,10 @@ import {
   Tag,
   Boxes,
   ImagePlus,
+  FileSpreadsheet,
+  FileDown,
+  Upload,
+  Download,
 } from 'lucide-react'
 import './Cosmeticos.css'
 
@@ -142,6 +149,26 @@ const INITIAL_PRODUCTS: Product[] = [
   },
 ]
 
+const normalizeHeader = (value: unknown) =>
+  String(value ?? '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '')
+
+const downloadBlob = (blob: Blob, filename: string) => {
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
+const formatDate = (value: string) => {
+  if (!value) return 'No aplica'
+  const date = new Date(`${value}T00:00:00`)
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('es-CO')
+}
+
 const formatCOP = (value: number) =>
   new Intl.NumberFormat('es-CO', {
     style: 'currency',
@@ -200,6 +227,9 @@ export default function Cosmeticos() {
   const [newBrand, setNewBrand] = useState('')
   const [showBrandInput, setShowBrandInput] = useState(false)
   const [isLookingUpBarcode, setIsLookingUpBarcode] = useState(false)
+  const importRef = useRef<HTMLInputElement>(null)
+  const [fileMessage, setFileMessage] = useState('')
+  const [fileMessageType, setFileMessageType] = useState<'success' | 'error' | ''>('')
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -568,6 +598,223 @@ export default function Cosmeticos() {
     )
   }
 
+  /*  1. EXPORTAR CATÁLOGO A EXCEL */
+  const exportExcel = async () => {
+    try {
+      const workbook = new ExcelJS.Workbook()
+      workbook.creator = 'VALERY POS'
+      workbook.created = new Date()
+      const sheet = workbook.addWorksheet('Cosméticos')
+      sheet.columns = [
+        { header: 'Código de barras', key: 'barcode', width: 20 },
+        { header: 'Producto', key: 'name', width: 30 },
+        { header: 'Tipo', key: 'type', width: 22 },
+        { header: 'Categoría', key: 'category', width: 30 },
+        { header: 'Marca', key: 'brand', width: 22 },
+        { header: 'Presentación', key: 'presentation', width: 22 },
+        { header: 'Tono / variante', key: 'variant', width: 22 },
+        { header: 'Lote', key: 'batch', width: 18 },
+        { header: 'Precio compra', key: 'purchasePrice', width: 18 },
+        { header: 'Precio venta', key: 'salePrice', width: 18 },
+        { header: 'Existencias', key: 'stock', width: 14 },
+        { header: 'Stock mínimo', key: 'minimumStock', width: 14 },
+        { header: 'Vencimiento', key: 'expiration', width: 16 },
+        { header: 'Estado inventario', key: 'stockStatus', width: 20 },
+        { header: 'Estado vencimiento', key: 'expirationStatus', width: 22 },
+      ]
+      filteredProducts.forEach((product) => sheet.addRow({
+        barcode: product.barcode, name: product.name, type: product.type,
+        category: product.category, brand: product.brand,
+        presentation: product.presentation, variant: product.variant,
+        batch: product.batch, purchasePrice: product.purchasePrice,
+        salePrice: product.salePrice, stock: product.stock,
+        minimumStock: product.minimumStock, expiration: product.expiration || '',
+        stockStatus: getStockStatus(product).label,
+        expirationStatus: getExpirationStatus(product.expiration).label,
+      }))
+      sheet.getRow(1).height = 28
+      sheet.getRow(1).eachCell((cell) => {
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 10 }
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF7956C9' } }
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }
+      })
+      sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(sheet.rowCount, 1), column: 15 } }
+      sheet.views = [{ state: 'frozen', ySplit: 1 }]
+      sheet.getColumn('purchasePrice').numFmt = '"$"#,##0'
+      sheet.getColumn('salePrice').numFmt = '"$"#,##0'
+      const buffer = await workbook.xlsx.writeBuffer()
+      downloadBlob(new Blob([buffer as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `VALERY_POS_Cosmeticos_${new Date().toISOString().slice(0, 10)}.xlsx`)
+      setFileMessage('El catálogo de Cosméticos se exportó correctamente a Excel.')
+      setFileMessageType('success')
+    } catch (error) {
+      console.error('Error al exportar Cosméticos a Excel:', error)
+      setFileMessage('No fue posible generar el archivo Excel.')
+      setFileMessageType('error')
+    }
+  }
+
+  /*  2. EXPORTAR CATÁLOGO A PDF */
+  const exportPdf = () => {
+    try {
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
+      doc.setFontSize(17)
+      doc.text('VALERY POS', 12, 14)
+      doc.setFontSize(12)
+      doc.text('Catálogo de productos · Colmena Valery', 12, 21)
+      doc.setFontSize(8)
+      doc.text(`Generado: ${new Date().toLocaleString('es-CO')} · Productos: ${filteredProducts.length}`, 12, 27)
+      autoTable(doc, {
+        startY: 32,
+        head: [['Código', 'Producto', 'Categoría / tipo', 'Marca', 'Presentación / variante', 'Lote', 'Compra', 'Venta', 'Stock', 'Mínimo', 'Vencimiento', 'Estado']],
+        body: filteredProducts.map((product) => [
+          product.barcode, product.name, `${product.category}\n${product.type || '—'}`,
+          product.brand, `${product.presentation || '—'}\n${product.variant || '—'}`,
+          product.batch || '—', formatCOP(product.purchasePrice), formatCOP(product.salePrice),
+          String(product.stock), String(product.minimumStock), formatDate(product.expiration),
+          `${getStockStatus(product).label} · ${getExpirationStatus(product.expiration).label}`,
+        ]),
+        styles: { fontSize: 6.5, cellPadding: 2, overflow: 'linebreak' },
+        headStyles: { fillColor: [121, 86, 201] },
+        alternateRowStyles: { fillColor: [247, 245, 252] },
+        margin: { left: 9, right: 9 },
+      })
+      const pages = doc.getNumberOfPages()
+      for (let page = 1; page <= pages; page += 1) {
+        doc.setPage(page)
+        doc.setFontSize(8)
+        doc.text(`Página ${page} de ${pages}`, doc.internal.pageSize.getWidth() - 30, doc.internal.pageSize.getHeight() - 6)
+      }
+      doc.save(`VALERY_POS_Cosmeticos_${new Date().toISOString().slice(0, 10)}.pdf`)
+      setFileMessage('El reporte PDF de Cosméticos se generó correctamente.')
+      setFileMessageType('success')
+    } catch (error) {
+      console.error('Error al exportar Cosméticos a PDF:', error)
+      setFileMessage('No fue posible generar el reporte PDF.')
+      setFileMessageType('error')
+    }
+  }
+
+  /*  3. DESCARGAR PLANTILLA DE IMPORTACIÓN */
+  const downloadImportTemplate = async () => {
+    try {
+      const workbook = new ExcelJS.Workbook()
+      const sheet = workbook.addWorksheet('Productos Cosméticos')
+      sheet.columns = [
+        { header: 'Código de barras', key: 'barcode', width: 20 },
+        { header: 'Producto', key: 'name', width: 28 },
+        { header: 'Tipo', key: 'type', width: 20 },
+        { header: 'Categoría', key: 'category', width: 30 },
+        { header: 'Marca', key: 'brand', width: 20 },
+        { header: 'Presentación', key: 'presentation', width: 22 },
+        { header: 'Tono / variante', key: 'variant', width: 20 },
+        { header: 'Lote', key: 'batch', width: 18 },
+        { header: 'Precio compra', key: 'purchasePrice', width: 18 },
+        { header: 'Precio venta', key: 'salePrice', width: 18 },
+        { header: 'Existencias', key: 'stock', width: 14 },
+        { header: 'Stock mínimo', key: 'minimumStock', width: 14 },
+        { header: 'Vencimiento', key: 'expiration', width: 16 },
+      ]
+      sheet.addRow({ barcode: '7700000000000', name: 'Producto de ejemplo', type: 'Shampoo', category: 'Cuidado capilar', brand: "L'Mar", presentation: 'Frasco 400 ml', variant: 'Hidratación', batch: 'LOTE-EJEMPLO', purchasePrice: 10000, salePrice: 15000, stock: 10, minimumStock: 3, expiration: '' })
+      sheet.getRow(1).eachCell((cell) => {
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' } }
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF7956C9' } }
+      })
+      sheet.getRow(2).eachCell((cell) => { cell.font = { color: { argb: 'FF777777' }, italic: true } })
+      sheet.views = [{ state: 'frozen', ySplit: 1 }]
+      const buffer = await workbook.xlsx.writeBuffer()
+      downloadBlob(new Blob([buffer as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'Plantilla_importacion_Cosmeticos_VALERY_POS.xlsx')
+    } catch (error) {
+      console.error('Error al crear plantilla:', error)
+      setFileMessage('No fue posible generar la plantilla.')
+      setFileMessageType('error')
+    }
+  }
+
+  /*  4. IMPORTAR PRODUCTOS DESDE EXCEL */
+  const handleImportExcel = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const workbook = new ExcelJS.Workbook()
+      await workbook.xlsx.load(await file.arrayBuffer())
+      const sheet = workbook.worksheets[0]
+      if (!sheet || sheet.rowCount < 2) throw new Error('El archivo no contiene productos para importar.')
+      const headers = new Map<string, number>()
+      sheet.getRow(1).eachCell((cell, column) => headers.set(normalizeHeader(cell.value), column))
+      const col = (...names: string[]) => names.map((name) => headers.get(normalizeHeader(name))).find(Boolean)
+      const columns = {
+        barcode: col('Código de barras', 'barcode'), name: col('Producto', 'name'),
+        type: col('Tipo', 'type'), category: col('Categoría', 'category'),
+        brand: col('Marca', 'brand'), presentation: col('Presentación', 'presentation'),
+        variant: col('Tono / variante', 'Variante', 'variant'), batch: col('Lote', 'batch'),
+        purchasePrice: col('Precio compra', 'purchasePrice'), salePrice: col('Precio venta', 'salePrice'),
+        stock: col('Existencias', 'stock'), minimumStock: col('Stock mínimo', 'minimumStock'),
+        expiration: col('Vencimiento', 'expiration'),
+      }
+      const required = ['barcode', 'name', 'category', 'brand', 'purchasePrice', 'salePrice', 'stock'] as const
+      const missing = required.filter((key) => !columns[key])
+      if (missing.length) throw new Error('Faltan columnas obligatorias: Código de barras, Producto, Categoría, Marca, Precio compra, Precio venta y Existencias.')
+      const imported: Product[] = []
+      const errors: string[] = []
+      const seen = new Set<string>()
+      const readText = (row: ExcelJS.Row, index?: number) => index ? String(row.getCell(index).text ?? '').trim() : ''
+      const readNumber = (row: ExcelJS.Row, index?: number) => index ? Number(row.getCell(index).value ?? 0) : 0
+      for (let rowNumber = 2; rowNumber <= sheet.rowCount; rowNumber += 1) {
+        const row = sheet.getRow(rowNumber)
+        const barcodeValue = readText(row, columns.barcode)
+        const name = readText(row, columns.name)
+        if (!barcodeValue && !name) continue
+        const barcodeCode = barcodeValue.trim()
+        const category = readText(row, columns.category)
+        const brand = readText(row, columns.brand)
+        const purchasePrice = readNumber(row, columns.purchasePrice)
+        const salePrice = readNumber(row, columns.salePrice)
+        const stock = readNumber(row, columns.stock)
+        const minimumStock = columns.minimumStock ? readNumber(row, columns.minimumStock) : 5
+        if (!barcodeCode || !name || !category || !brand) { errors.push(`Fila ${rowNumber}: faltan código, producto, categoría o marca.`); continue }
+        if (products.some((product) => product.barcode.trim() === barcodeCode) || seen.has(barcodeCode)) { errors.push(`Fila ${rowNumber}: el código ${barcodeCode} ya existe; se omitió para evitar duplicados.`); continue }
+        if (!CATEGORIES.includes(category)) { errors.push(`Fila ${rowNumber}: la categoría "${category}" no pertenece al catálogo de Cosméticos.`); continue }
+        if (![purchasePrice, salePrice, stock, minimumStock].every(Number.isFinite) || purchasePrice < 0 || salePrice < 0 || !Number.isInteger(stock) || stock < 0 || !Number.isInteger(minimumStock) || minimumStock < 0) { errors.push(`Fila ${rowNumber}: revisa precios y cantidades; las existencias deben ser enteros no negativos.`); continue }
+        if (salePrice < purchasePrice) { errors.push(`Fila ${rowNumber}: el precio de venta no puede ser menor al precio de compra.`); continue }
+        let expiration = ''
+        if (columns.expiration) {
+          const raw = row.getCell(columns.expiration).value
+          if (raw instanceof Date) expiration = raw.toISOString().slice(0, 10)
+          else {
+            const value = String(raw ?? '').trim()
+            const iso = value.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+            const dmy = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+            expiration = iso ? value : dmy ? `${dmy[3]}-${dmy[2]}-${dmy[1]}` : value
+            if (expiration && Number.isNaN(new Date(`${expiration}T00:00:00`).getTime())) { errors.push(`Fila ${rowNumber}: la fecha de vencimiento no es válida.`); continue }
+          }
+        }
+        seen.add(barcodeCode)
+        imported.push({
+          id: 0, name, type: readText(row, columns.type), brand, barcode: barcodeCode,
+          category, presentation: readText(row, columns.presentation), variant: readText(row, columns.variant),
+          batch: readText(row, columns.batch), purchasePrice, salePrice, stock, minimumStock, expiration, image: '',
+        })
+      }
+      if (!imported.length) {
+        setFileMessage(errors.length ? `No se importaron productos. ${errors.slice(0, 4).join(' ')}` : 'No se encontraron filas válidas.')
+        setFileMessageType('error')
+        return
+      }
+      const startId = Math.max(0, ...products.map((product) => product.id))
+      const productsToAdd = imported.map((product, index) => ({ ...product, id: startId + index + 1 }))
+      setProducts((current) => [...current, ...productsToAdd])
+      const newBrands = [...new Set(productsToAdd.map((product) => product.brand))]
+      setBrands((current) => [...current, ...newBrands.filter((brand) => !current.some((item) => item.toLowerCase() === brand.toLowerCase()))].sort((a, b) => a.localeCompare(b)))
+      setFileMessage(`Se importaron ${productsToAdd.length} producto(s).${errors.length ? ` Se omitieron ${errors.length} fila(s): ${errors.slice(0, 3).join(' ')}` : ''}`)
+      setFileMessageType(errors.length ? 'error' : 'success')
+    } catch (error) {
+      console.error('Error al importar productos cosméticos:', error)
+      setFileMessage(error instanceof Error ? error.message : 'No fue posible leer el archivo Excel.')
+      setFileMessageType('error')
+    }
+  }
+
   return (
     <main className="cosmetics-page">
       <header className="cosmetics-header">
@@ -587,6 +834,30 @@ export default function Cosmeticos() {
           Registrar producto
         </button>
       </header>
+
+      <section className="cosmetics-export-toolbar">
+        <div className="cosmetics-export-actions">
+          <button type="button" className="cosmetics-export-button" onClick={() => void exportExcel()}>
+            <FileSpreadsheet size={17} /> Exportar Excel
+          </button>
+          <button type="button" className="cosmetics-export-button" onClick={exportPdf}>
+            <FileDown size={17} /> Exportar PDF
+          </button>
+          <button type="button" className="cosmetics-export-button" onClick={() => importRef.current?.click()}>
+            <Upload size={17} /> Importar Excel
+          </button>
+          <button type="button" className="cosmetics-export-button cosmetics-template-button" onClick={() => void downloadImportTemplate()}>
+            <Download size={17} /> Descargar plantilla
+          </button>
+          <input ref={importRef} type="file" accept=".xlsx,.xls" hidden onChange={handleImportExcel} />
+        </div>
+        {fileMessage && (
+          <div className={`cosmetics-file-message ${fileMessageType}`} role="status">
+            <span>{fileMessage}</span>
+            <button type="button" aria-label="Cerrar mensaje" onClick={() => { setFileMessage(''); setFileMessageType('') }}><X size={15} /></button>
+          </div>
+        )}
+      </section>
 
       <section className="cosmetics-stats">
         <article className="cosmetics-stat-card cosmetics-stat-purple">
