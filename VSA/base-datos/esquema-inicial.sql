@@ -1,6 +1,6 @@
 begin;
 
-create type public.app_role as enum ('admin', 'cashier');
+create type public.app_role as enum ('admin', 'cashier','inge');
 create type public.payment_method as enum ('cash', 'debit_card', 'credit_card', 'bank_transfer', 'other');
 create type public.sale_status as enum ('completed', 'voided');
 create type public.sale_source as enum ('online', 'offline');
